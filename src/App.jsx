@@ -16,6 +16,7 @@ import { NoBrokerCasePage } from './components/NoBrokerCasePage';
 import { NoBrokerRestructuredPage } from './components/NoBrokerRestructuredPage';
 import { NoBrokerCaseNewPage } from './components/NoBrokerCaseNewPage';
 import { PosterChallengePage } from './components/PosterChallengePage';
+import { NameGeniusCasePage } from './components/NameGeniusCasePage';
 import { PlaygroundPage } from './components/playground/PlaygroundPage';
 import { projects } from './data/portfolioData';
 import { preloadWindSounds } from './utils/sound';
@@ -69,6 +70,10 @@ export function App() {
         setActivePlaygroundView(null);
         const posterProj = projects.find(p => p.id === 'poster-challenge');
         if (posterProj) setActiveDedicatedCase(posterProj);
+      } else if (hash === '#/project/namegenius') {
+        setActivePlaygroundView(null);
+        const ngProj = projects.find(p => p.id === 'namegenius');
+        if (ngProj) setActiveDedicatedCase(ngProj);
       } else {
         setActivePlaygroundView(null);
         setActiveDedicatedCase(null);
@@ -248,6 +253,20 @@ export function App() {
               if (window.location.hash) {
                 window.location.hash = '';
               }
+            }}
+          />
+        </div>
+      )}
+
+      {activeDedicatedCase && activeDedicatedCase.id === 'namegenius' && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#F5F5F7] dark:bg-[#0C0C0E] animate-fade-in">
+          <NameGeniusCasePage
+            soundEnabled={soundEnabled}
+            isDarkMode={isDarkMode}
+            setIsDarkMode={setIsDarkMode}
+            onBack={() => {
+              setActiveDedicatedCase(null);
+              window.location.hash = '';
             }}
           />
         </div>

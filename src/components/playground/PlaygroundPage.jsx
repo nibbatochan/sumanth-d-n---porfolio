@@ -241,63 +241,6 @@ export const PlaygroundPage = ({
 
           </article>
 
-          {/* Card 3: NameGenius */}
-          <article className="relative bg-white dark:bg-[#121215] rounded-3xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xs overflow-hidden flex flex-col justify-between hover:shadow-xl hover:border-orange-500/40 hover:-translate-y-1.5 transition-all duration-300 group">
-            
-            {/* Subtle Ambient Bottom Gradient on Card Hover */}
-            <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-orange-500/[0.08] via-orange-500/[0.02] to-transparent pointer-events-none rounded-b-3xl -z-10" />
-
-            {/* Soft ASCII Grid Texture on Card Hover */}
-            <div className="absolute bottom-0 left-0 right-0 h-32 overflow-hidden pointer-events-none select-none font-mono text-[9px] leading-[13px] text-orange-400 opacity-[0.03] dark:opacity-[0.05] group-hover:opacity-[0.14] transition-opacity duration-300 -z-10 [mask-image:linear-gradient(to_top,black_30%,transparent_100%)] p-4 break-all">
-              {'+ ~ · * % @ 8 S 0 # X + ~ · * % @ 8 S 0 # X + ~ · * % @ 8 S 0 # X ' +
-               '+ ~ · * % @ 8 S 0 # X + ~ · * % @ 8 S 0 # X + ~ · * % @ 8 S 0 # X ' +
-               '+ ~ · * % @ 8 S 0 # X + ~ · * % @ 8 S 0 # X + ~ · * % @ 8 S 0 # X '}
-            </div>
-
-            {/* Simple Image Thumbnail */}
-            <a 
-              href="https://namegenius-lilac.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => playSound('pop', soundEnabled)}
-              className="relative aspect-16/10 overflow-hidden bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200/80 dark:border-zinc-800/80 block"
-            >
-              <img 
-                src="/namegenius-thumbnail.png" 
-                alt="NameGenius domain generator application thumbnail"
-                className="w-full h-full object-cover object-top group-hover:scale-102 transition-transform duration-300"
-                loading="lazy"
-              />
-            </a>
-
-            {/* Content Space: Name Genius */}
-            <div className="p-6 flex-1 flex flex-col justify-between space-y-5 relative z-10">
-              <div className="space-y-1.5">
-                <h2 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight">
-                  NameGenius
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal">
-                  Brand names that you can actually own. That sound memorable and has a proper brand archetype behind it. Check the availability of the domains.
-                </p>
-              </div>
-
-              {/* Circular Action Button */}
-              <div className="pt-2 flex items-center justify-end">
-                <a
-                  href="https://namegenius-lilac.vercel.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Launch NameGenius"
-                  title="Launch Live App"
-                  onClick={() => playSound('success', soundEnabled)}
-                  className="w-10 h-10 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-orange-500 dark:hover:bg-orange-500 hover:text-white dark:hover:text-white shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-108 active:scale-95 group/btn"
-                >
-                  <ArrowUpRight size={17} weight="bold" className="transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                </a>
-              </div>
-            </div>
-
-          </article>
 
         </div>
 

@@ -149,6 +149,27 @@ export const projects = [
         description: 'Selected highlights across the 30-day sprint demonstrating typographic range and composition.'
       }
     ]
+  },
+  {
+    id: 'namegenius',
+    title: 'NameGenius — Brand names you can own',
+    company: 'Self-Initiated Design Engineering Project',
+    category: 'ui-ux',
+    categoryLabel: 'UI/UX · Design Engineering',
+    year: '2026',
+    featured: true,
+    hasDedicatedPage: true,
+    thumbnailImage: '/namegenius-thumbnail.png',
+    summary: 'A name generator that checks the domain before you fall in love with the name. Designed and built as a tactile web app, with a small retro game that fills the wait.',
+    tags: ['Design Engineering', 'React', 'Tactile UI', 'Game Design'],
+    heroColor: 'from-[#1A0B2E] to-[#0D0518]',
+    accentColor: '#EA580C',
+    coverImage: 'namegenius',
+    challenge: 'Most good words are already registered, and generators add get- and -ly to taken names.',
+    solution: 'Generate names, check each one on five endings, and keep the whole flow in one tactile console.',
+    details: { challenge: '', solution: '', impact: '', palette: [], takeaways: [] },
+    designTokens: { fonts: [], colors: [], density: '' },
+    screens: []
   }
 ];
 
