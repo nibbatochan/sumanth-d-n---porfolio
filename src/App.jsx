@@ -10,6 +10,8 @@ import { CaseStudyModal } from './components/CaseStudyModal';
 import { AboutSection } from './components/AboutSection';
 import { ContactModal } from './components/ContactModal';
 import { Footer } from './components/Footer';
+import { LeviAscendOverlay } from './components/LeviAscendOverlay';
+import { LeviTitanOverlay } from './components/LeviTitanOverlay';
 import { NoBrokerCasePage } from './components/NoBrokerCasePage';
 import { NoBrokerRestructuredPage } from './components/NoBrokerRestructuredPage';
 import { NoBrokerCaseNewPage } from './components/NoBrokerCaseNewPage';
@@ -19,6 +21,10 @@ import { projects } from './data/portfolioData';
 import { preloadWindSounds } from './utils/sound';
 import { Agentation } from 'agentation';
 import Lenis from 'lenis';
+import { setHomeLenis } from './utils/homeLenis';
+
+// The footer ascent is the Levi vs Titan fight. ?classic brings back the original plain climb.
+const AscendOverlay = new URLSearchParams(window.location.search).has('classic') ? LeviAscendOverlay : LeviTitanOverlay;
 
 export function App() {
   const [loading, setLoading] = useState(true);
@@ -27,10 +33,17 @@ export function App() {
   const [activeDedicatedCase, setActiveDedicatedCase] = useState(null);
   const [activePlaygroundView, setActivePlaygroundView] = useState(null); // 'landing' | null
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const [isAscending, setIsAscending] = useState(false);
 
   // Preload audio assets into Web Audio buffers on initial app load
   useEffect(() => {
     preloadWindSounds();
+  }, []);
+
+  // A reload must start at the top: the browser's restored scroll would have the reveal play off screen
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
   }, []);
 
   // Synchronize hash routing for deep linking into case pages and AI Playground
@@ -86,16 +99,17 @@ export function App() {
   }, [isDarkMode]);
 
   // Lenis smooth scroll for the home page. Overlays (case studies, modals, playground) own their scroll, so pause it there.
-  const homeScrollActive = !loading && !activeDedicatedCase && !activePlaygroundView && !selectedProject && !isContactOpen;
+  const homeScrollActive = !loading && !activeDedicatedCase && !activePlaygroundView && !selectedProject && !isContactOpen && !isAscending;
   useEffect(() => {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!homeScrollActive || reduce) return undefined;
     const lenis = new Lenis({ duration: 1.1, easing: (x) => 1 - Math.pow(1 - x, 4), autoRaf: true, anchors: true });
-    return () => lenis.destroy();
+    setHomeLenis(lenis);
+    return () => { setHomeLenis(null); lenis.destroy(); };
   }, [homeScrollActive]);
 
   return (
-    <div className="min-h-screen flex flex-col font-sans text-black dark:text-white bg-white dark:bg-[#09090B] antialiased selection:bg-orange-500 selection:text-white relative transition-colors duration-300 overflow-x-hidden">
+    <div className="min-h-screen flex flex-col font-sans text-black dark:text-white bg-white dark:bg-[#09090B] antialiased selection:bg-orange-500 selection:text-white relative transition-colors duration-300 overflow-x-clip">
       
       {/* 1. Kinetic Preloader (Full-Screen z-[9999]) */}
       {loading && (
@@ -109,7 +123,7 @@ export function App() {
       <CustomCursor />
 
       {/* 3. Global Ambient '+' Grid Hover Spotlight */}
-      <GlobalAsciiBackground isDarkMode={isDarkMode} paused={!!activeDedicatedCase} />
+      <GlobalAsciiBackground isDarkMode={isDarkMode} paused={!!activeDedicatedCase || loading} />
 
       {/* 4. Floating Navigation (Reveals only AFTER loader finishes) */}
       <Navbar
@@ -130,7 +144,7 @@ export function App() {
           isDarkMode={isDarkMode}
           onOpenContact={() => setIsContactOpen(true)}
           isLoaded={!loading}
-          paused={!!activeDedicatedCase}
+          paused={!!activeDedicatedCase || loading}
         />
 
         {/* Continuous Skills Marquee Banner */}
@@ -139,6 +153,7 @@ export function App() {
         {/* Clean Work Grid */}
         <WorkGrid
           soundEnabled={soundEnabled}
+          armed={!loading}
           onSelectProject={(proj) => {
             if (proj.id === 'nobroker-commute') {
               setActiveDedicatedCase({ ...proj, variant: 'new' });
@@ -156,7 +171,7 @@ export function App() {
         />
 
         {/* Work History & Clean Software Arsenal (Floats securely above footer) */}
-        <AboutSection />
+        <AboutSection armed={!loading} soundEnabled={soundEnabled} onOpenContact={() => setIsContactOpen(true)} />
 
       </main>
 
@@ -164,7 +179,18 @@ export function App() {
       <Footer
         soundEnabled={soundEnabled}
         onOpenContact={() => setIsContactOpen(true)}
-        paused={!!activeDedicatedCase}
+        paused={!!activeDedicatedCase || loading}
+        onAscend={() => setIsAscending(true)}
+      />
+
+      {/* Levi Kinetic ODM Ascend Overlay (High-detail Master Vector Spritesheet, Real UI Anchors, <= 5s) */}
+      <AscendOverlay
+        isActive={isAscending}
+        onComplete={() => {
+          setIsAscending(false);
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }}
+        soundEnabled={soundEnabled}
       />
 
       {/* 7. Dedicated Full Case Study Page View */}

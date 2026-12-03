@@ -1,0 +1,29 @@
+# Not part of the site: sprite-cutting leftovers, test pages, unused sheets
+/Gemini_Generated_Image_*.png
+/Generated Image*.jpg
+/levi-*.png
+/levi-*.jpg
+/test-ascend*.html
+public/Gemini_Generated_Image_*.png
+public/Generated Image*.jpg
+public/levi-clean-spritesheet.png
+public/levi-cleaned-test.png
+public/levi-scout-master.png
+public/levi-spritesheet.jpg
+public/levi-vector-palette-spritesheet.png
+public/levi-slice-sheet.png
+public/titan-sheet.png
+public/titan-crystal-sheet.png
+public/original_sheet_preview.png
+public/png_frames
+public/png_*_ref.png
+public/r*_ref.png
+public/r0_c0_defringed.png
+public/r0_f0_terracotta.png
+public/r2_img*.png
+public/sprites
+public/sprites_clean
+public/sprites_png
+public/test-*.html
+public/test-*.png
+public/test_*.png

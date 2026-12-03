@@ -835,7 +835,7 @@ export const ThreeProjectsInteractive = ({ labHost, soundEnabled, activeProject:
           <div
             id="proj-step-4"
             data-step-id="4"
-            className="progressive-step space-y-10 pt-4 border-b border-zinc-100 dark:border-zinc-800/80 pb-14 scroll-mt-32 sm:scroll-mt-36"
+            className="progressive-step space-y-10 pt-4 border-b border-zinc-100 dark:border-zinc-800/80 pb-8 scroll-mt-32 sm:scroll-mt-36"
           >
             <span className="font-mono text-xs font-bold text-orange-600 dark:text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/20 inline-block">
               Step 04 · Process + Ideation
@@ -843,9 +843,9 @@ export const ThreeProjectsInteractive = ({ labHost, soundEnabled, activeProject:
             <p className="anime-text max-w-[60ch] text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
               The wireframes were built using iteration-based prompting, then taken into a full-fledged prototype with multiple versions.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 items-start">
               <RevealImage src={CLUSTER_IMG} alt="The affinity map in Figma, with the clusters of sticky notes" />
-              <RevealImage src={WIREFRAME_IMG} alt="The wireframe lab, with a phone-frame wireframe and the list of screens" />
+              <RevealImage className="aspect-[1717/963] overflow-hidden" imgClassName="block w-full h-full object-fill" src={WIREFRAME_IMG} alt="The wireframe lab, with a phone-frame wireframe and the list of screens" />
             </div>
           </div>
 
@@ -899,8 +899,7 @@ export const ThreeProjectsInteractive = ({ labHost, soundEnabled, activeProject:
             </div>
 
             {/* Move to Next PS / Section Navigation Button */}
-            <div className="mt-14 pt-8 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4">
-              <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">End of this problem statement</span>
+            <div className="mt-14 mb-24 flex items-center justify-end gap-4">
               {activeProject === 'ps2' && (
                 <button
                   onClick={() => handleProjectSwitch('ps1')}

@@ -1,0 +1,4 @@
+Sounds for the Levi vs Titan ascent (all CC0, from OpenGameArt.org).
+slash-1..10.ogg  sword attacks by StarNinjas: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes (credit: StarNinjas on OpenGameArt)
+clash-1..10.ogg  sword clashes by StarNinjas, same page
+quake.flac       "Earthquake and Open sesame" by mieki256: https://lpc.opengameart.org/content/earthquake-and-open-sesame

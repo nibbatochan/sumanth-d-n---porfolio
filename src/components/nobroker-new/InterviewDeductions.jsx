@@ -1,25 +1,22 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { UsersThree, ArrowRight, CaretRight } from '@phosphor-icons/react';
+import { CaretRight, ArrowRight } from '@phosphor-icons/react';
 import { playSound } from '../../utils/sound';
-import { KineticHeading } from '../../utils/motion';
 
-gsap.registerPlugin(ScrollTrigger);
+// a faint film grain, drawn once as an SVG noise tile
+const GRAIN = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
 
 export const InterviewDeductions = ({ soundEnabled, onSelectSolvedPillar }) => {
   const scrollSectionRef = useRef(null);
   const stickyRef = useRef(null);
   const trackRef = useRef(null);
 
+  // The solved cards slide sideways while the section scrolls past, then the page carries on normally
   useEffect(() => {
     const section = scrollSectionRef.current;
     const sticky = stickyRef.current;
     const track = trackRef.current;
-    if (!section || !sticky || !track) return;
-
-    // Detect the real scroll container (.overflow-y-auto in App.jsx or window)
-    const scroller = section.closest('.overflow-y-auto') || window;
+    if (!section || !sticky || !track) return undefined;
 
     let rafId = null;
 
@@ -27,50 +24,27 @@ export const InterviewDeductions = ({ soundEnabled, onSelectSolvedPillar }) => {
       const sectionRect = section.getBoundingClientRect();
       const stickyRect = sticky.getBoundingClientRect();
       const vh = window.innerHeight;
-      const cardHeight = stickyRect.height || sticky.offsetHeight;
+      const stickyHeight = stickyRect.height || sticky.offsetHeight;
+      const centerLockY = Math.max(72, (vh - stickyHeight) / 2);
+      const maxTravel = Math.max(0, track.scrollWidth - (track.parentElement?.clientWidth || window.innerWidth) + 40);
 
-      // The exact Y position in the viewport where the card centers and locks:
-      const centerLockY = Math.max(72, (vh - cardHeight) / 2);
-
-      // Calculate total horizontal travel
-      const trackWidth = track.scrollWidth;
-      const containerWidth = track.parentElement?.clientWidth || window.innerWidth;
-      const maxTravel = Math.max(0, trackWidth - containerWidth + 40);
-
-      // If the section top is still below the center lock point (i.e. entering from below)
       if (sectionRect.top >= centerLockY) {
-        // Firmly clamp at 0 so Card 1 & Card 2 are 100% visible and undisturbed
         gsap.set(track, { x: 0 });
         return;
       }
 
-      // Total distance the card remains locked in the center
-      const totalStuckDist = Math.max(1, sectionRect.height - cardHeight);
-      const scrolledPastLock = centerLockY - sectionRect.top;
-      const rawProgress = Math.min(1, Math.max(0, scrolledPastLock / totalStuckDist));
-
-      // 6% entry cushion so cards 1 & 2 rest calmly when the section locks,
-      // and 6% exit cushion so the final cards rest before scrolling away
+      const totalStuckDist = Math.max(1, sectionRect.height - stickyHeight);
+      const rawProgress = Math.min(1, Math.max(0, (centerLockY - sectionRect.top) / totalStuckDist));
+      // short holds at both ends, so the first and last card rest before the slide starts and stops
       let progress = 0;
-      if (rawProgress <= 0.06) {
-        progress = 0;
-      } else if (rawProgress >= 0.94) {
-        progress = 1;
-      } else {
-        progress = (rawProgress - 0.06) / 0.88;
-      }
+      if (rawProgress <= 0.06) progress = 0;
+      else if (rawProgress >= 0.94) progress = 1;
+      else progress = (rawProgress - 0.06) / 0.88;
 
-      const targetX = -progress * maxTravel;
-      
       if (progress === 0) {
         gsap.set(track, { x: 0 });
       } else {
-        gsap.to(track, {
-          x: targetX,
-          duration: 0.15,
-          ease: 'power1.out',
-          overwrite: 'auto'
-        });
+        gsap.to(track, { x: -progress * maxTravel, duration: 0.15, ease: 'power1.out', overwrite: 'auto' });
       }
     };
 
@@ -79,23 +53,18 @@ export const InterviewDeductions = ({ soundEnabled, onSelectSolvedPillar }) => {
       rafId = requestAnimationFrame(updateTrackPosition);
     };
 
-    scroller.addEventListener('scroll', handleScroll, { passive: true });
+    // capture on the document: the page scrolls inside a container, and scroll events do not bubble
+    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     window.addEventListener('resize', handleScroll, { passive: true });
-
-    // Initial positioning check
     handleScroll();
-
-    // Re-check after images/fonts settle
     const t1 = setTimeout(handleScroll, 100);
     const t2 = setTimeout(handleScroll, 400);
-    const t3 = setTimeout(handleScroll, 1000);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       clearTimeout(t1);
       clearTimeout(t2);
-      clearTimeout(t3);
-      scroller.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('scroll', handleScroll, { capture: true });
       window.removeEventListener('resize', handleScroll);
     };
   }, []);
@@ -109,7 +78,6 @@ export const InterviewDeductions = ({ soundEnabled, onSelectSolvedPillar }) => {
       name: 'Leaving the app for commute & traffic',
       tension: '24 of 37 searchers constantly left for Maps. Only 10 of the 31 who left came back and decided.',
       status: 'picked',
-      isPrimary: true,
       pillarTag: 'Solved in Redesign · Problem 1',
       quote: '"I always switch to Google Maps to check how long it actually takes to get to my office at 9 AM."'
     },
@@ -139,6 +107,7 @@ export const InterviewDeductions = ({ soundEnabled, onSelectSolvedPillar }) => {
       targetPillar: null,
       name: 'Unrealistic budget expectations',
       tension: 'Budgets are set by agents and owners, so the product cannot change this.',
+      decision: 'Budgets come from agents and owners, outside what the app controls.',
       status: 'parked',
       pillarTag: 'Parked · Not the product’s call',
       quote: '"I expected a 2BHK in Indiranagar for 25k and thought the filters were hiding the good deals."'
@@ -149,6 +118,7 @@ export const InterviewDeductions = ({ soundEnabled, onSelectSolvedPillar }) => {
       targetPillar: null,
       name: 'Landlord & broker contact anxiety',
       tension: 'This only arises once you contact them, so the product cannot change it.',
+      decision: 'It starts after a renter reaches out, so it sits outside the browsing flow.',
       status: 'parked',
       pillarTag: 'Parked · Not the product’s call',
       quote: '"Whenever I enter my number, three different brokers call me within ten minutes asking for requirements."'
@@ -159,6 +129,7 @@ export const InterviewDeductions = ({ soundEnabled, onSelectSolvedPillar }) => {
       targetPillar: null,
       name: 'High security deposit worries',
       tension: 'The deposit is the owner’s to set.',
+      decision: 'The owner sets the deposit, so the app has no lever here.',
       status: 'parked',
       pillarTag: 'Parked · Not the product’s call',
       quote: '"My biggest fear isn\'t finding the flat, it\'s whether I will get my two-lakh deposit back when I leave."'
@@ -168,12 +139,16 @@ export const InterviewDeductions = ({ soundEnabled, onSelectSolvedPillar }) => {
       clusterNumber: '07',
       targetPillar: null,
       name: 'Already-rented flats left live',
-      tension: 'A data gap. Listings do not update in real time, and only an agent can close one. First thing I would tackle next.',
+      tension: 'Listings lag behind reality. NoBroker already has reporting, but updates take time as flats come and go.',
+      decision: 'Parked, not dropped. Reporting already exists, and the refresh lag closes as the listing data catches up.',
       status: 'parked',
-      pillarTag: 'Parked · A data gap',
+      pillarTag: 'Parked · Refresh lag',
       quote: '"Out of every five owners I call, two or three have already rented the place out weeks ago."'
     }
   ];
+
+  const picked = clusters.filter((c) => c.status === 'picked');
+  const parked = clusters.filter((c) => c.status === 'parked');
 
   const handleClusterClick = (cluster) => {
     playSound('pop', soundEnabled);
@@ -183,99 +158,83 @@ export const InterviewDeductions = ({ soundEnabled, onSelectSolvedPillar }) => {
   };
 
   return (
-    <section className="py-12 border-b border-zinc-200 dark:border-zinc-800 relative space-y-12">
-      {/* Scroll-Driven Progressive Disclosure Container */}
-      <div ref={scrollSectionRef} className="relative h-[280vh]">
-        <div 
-          ref={stickyRef} 
-          style={{ top: 'max(72px, calc(50vh - 270px))' }}
-          className="sticky w-full space-y-4 sm:space-y-6"
-        >
-          {/* Section 03 Header - Locked with the container */}
+    <section className="py-12 border-b border-zinc-200 dark:border-zinc-800 relative space-y-10">
+      {/* Pinned while the solved cards slide sideways, then the page scrolls on */}
+      <div ref={scrollSectionRef} className="relative h-[220vh]">
+        <div ref={stickyRef} style={{ top: 'max(72px, calc(50vh - 260px))' }} className="sticky w-full space-y-8">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-orange-600 dark:text-orange-400 font-bold mb-2">
               <CaretRight size={14} weight="bold" />
               <span>03 · Synthesis & Affinity Mapping</span>
             </div>
-            <KineticHeading 
-              as="h2"
-              text="Sorting Research into 7 Behavioral Patterns"
-              className="text-2xl sm:text-3xl md:text-4xl font-bold font-sans text-zinc-900 dark:text-white tracking-tight"
-            />
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-sans text-zinc-900 dark:text-white tracking-tight">
+              Sorting Research into 7 Behavioral Patterns
+            </h2>
             <p className="text-zinc-600 dark:text-zinc-300 text-sm sm:text-base max-w-4xl mt-2 leading-relaxed">
               Across 52 surveys and 7 interviews, tenant frustrations grouped into <strong>7 distinct patterns</strong>. I focused on <strong>three problems</strong> I could solve directly in the product and parked the market and legal issues outside our control.
             </p>
           </div>
 
-          {/* Background Image Frame: Full Image Seen Clear without Dark Overlay */}
-          <div className="rounded-3xl sm:rounded-4xl overflow-hidden relative border border-zinc-200/80 dark:border-zinc-800/80 shadow-2xl min-h-[420px] sm:min-h-[480px] flex items-end pb-6 sm:pb-8 pt-24 sm:pt-32">
-              <img 
-                src="/illustrations/fdgdfgdfg.jpg" 
-                alt="Behavioral Patterns Synthesis Background" 
-                className="absolute inset-0 w-full h-full object-cover object-top"
-              />
-
-              {/* Progressive Disclosure Cards Track - Clipped cleanly at the rounded image container edge */}
-              <div className="relative z-10 w-full overflow-hidden">
-                <div 
-                  ref={trackRef} 
-                  className="flex items-stretch gap-6 sm:gap-8 w-max will-change-transform py-2 pl-8 sm:pl-14 pr-8 sm:pr-14"
-                >
-                  {clusters.map((cluster) => {
-                    const isPicked = cluster.status === 'picked';
-
-                    return (
-                      <div
-                        key={cluster.id}
-                        onClick={() => isPicked && handleClusterClick(cluster)}
-                        className={`w-[340px] sm:w-[420px] md:w-[460px] shrink-0 rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-2xl relative ${
-                          isPicked ? 'cursor-pointer hover:border-orange-500/50' : ''
-                        } ${
-                          /* Darker black background with 95% opacity and added layer blur */
-                          'bg-black/[0.95] backdrop-blur-2xl border border-white/10'
-                        }`}
-                      >
-                        <div className="space-y-4">
-                          {/* Top Tag & Optional Solution Link */}
-                          <div className="flex items-center justify-between gap-2">
-                            <span className={`text-[11px] font-mono uppercase tracking-wider px-3 py-1 rounded-full font-bold ${
-                              isPicked 
-                                ? 'bg-orange-500/10 text-orange-400 border border-orange-500/30'
-                                : 'bg-white/10 text-zinc-300 border border-white/15'
-                            }`}>
-                              {cluster.pillarTag}
-                            </span>
-
-                            {isPicked && (
-                              <span className="text-xs font-mono text-orange-400 font-bold flex items-center gap-1 hover:text-orange-300 transition-colors">
-                                View Solution <ArrowRight size={12} weight="bold" />
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Pattern Name */}
-                          <h4 className="text-xl sm:text-2xl font-bold font-sans text-white tracking-tight leading-snug">
-                            {cluster.name}
-                          </h4>
-
-                          {/* Tension / Problem Summary */}
-                          <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
-                            {cluster.tension}
-                          </p>
-
-                          {/* Real Tenant Quote */}
-                          <blockquote className="text-xs sm:text-sm text-zinc-400 italic pt-3 border-t border-white/10 leading-relaxed">
-                            {cluster.quote}
-                          </blockquote>
-                        </div>
+          {/* Solved patterns: a light orange grain behind the cards */}
+          <div className="relative rounded-3xl overflow-hidden border border-orange-500/10 bg-gradient-to-br from-orange-500/[0.06] via-orange-400/[0.02] to-transparent p-4 sm:p-6">
+            <div aria-hidden="true" className="absolute inset-0 pointer-events-none opacity-[0.07]" style={{ backgroundImage: GRAIN }} />
+            <div className="relative overflow-hidden">
+              <div ref={trackRef} className="relative flex gap-5 sm:gap-6 will-change-transform pb-2">
+                {picked.map((cluster) => (
+                  <div
+                    key={cluster.id}
+                    onClick={() => handleClusterClick(cluster)}
+                    className="shrink-0 w-[300px] sm:w-[520px] md:w-[600px] rounded-3xl p-7 sm:p-10 flex flex-col justify-between gap-6 bg-white dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800/90 shadow-sm cursor-pointer hover:border-orange-500/50 transition-colors duration-300"
+                  >
+                    <div className="space-y-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-mono uppercase tracking-wider px-3 py-1 rounded-full font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/30">
+                          {cluster.pillarTag}
+                        </span>
+                        <span className="text-xs font-mono text-orange-600 dark:text-orange-400 font-bold flex items-center gap-1">
+                          View Solution <ArrowRight size={12} weight="bold" />
+                        </span>
                       </div>
-                    );
-                  })}
-                </div>
+                      <h4 className="text-xl sm:text-3xl font-bold font-sans text-zinc-900 dark:text-white tracking-tight leading-snug">
+                        {cluster.name}
+                      </h4>
+                      <p className="text-sm sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                        {cluster.tension}
+                      </p>
+                    </div>
+                    <blockquote className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 italic pt-4 border-t border-zinc-200 dark:border-white/10 leading-relaxed">
+                      {cluster.quote}
+                    </blockquote>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Parked patterns: what was left out, and why */}
+      <div className="space-y-4">
+        <div className="text-xs font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400 font-bold">
+          Parked · 4 patterns I chose not to solve
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {parked.map((cluster) => (
+            <div key={cluster.id} className="rounded-2xl p-5 space-y-2">
+              <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <span>{cluster.clusterNumber}</span>
+                <span>· {cluster.pillarTag}</span>
+              </div>
+              <h4 className="text-base sm:text-lg font-bold font-sans text-zinc-900 dark:text-white">
+                {cluster.name}
+              </h4>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                <strong className="font-semibold text-zinc-900 dark:text-white">Decision:</strong> {cluster.decision}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 };

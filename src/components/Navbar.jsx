@@ -1,3 +1,4 @@
+import { AsciiOn } from './AsciiOn';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   SpeakerHigh, 
@@ -171,7 +172,7 @@ export const Navbar = ({ soundEnabled, setSoundEnabled, onOpenContact, isDarkMod
 
   return (
     <header ref={headerRef} className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-4 sm:px-8 py-3 sm:py-4 ${scrolled ? 'pt-2.5 sm:pt-3' : 'pt-3 sm:pt-4'}`}>
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <AsciiOn ready={isLoaded} className="max-w-6xl mx-auto flex items-center justify-between gap-3">
         
         {/* Authentic Signature Logo + Sumanth Reddy Name */}
         <a 
@@ -208,12 +209,12 @@ export const Navbar = ({ soundEnabled, setSoundEnabled, onOpenContact, isDarkMod
             <span>AI Playground</span>
           </a>
           <a 
-            href="#tools" 
-            onClick={(e) => handleNavClick(e, '#tools')}
+            href="#about-me" 
+            onClick={(e) => handleNavClick(e, '#about-me')}
             className="px-3.5 py-1.5 rounded-full hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 dark:hover:bg-orange-500/15 transition-all duration-200 flex items-center gap-1.5 hover:scale-105"
           >
-            <Wrench size={14} weight="bold" />
-            <span>Tools</span>
+            <User size={14} weight="bold" />
+            <span>About</span>
           </a>
         </nav>
 
@@ -302,7 +303,7 @@ export const Navbar = ({ soundEnabled, setSoundEnabled, onOpenContact, isDarkMod
           </button>
         </div>
 
-      </div>
+      </AsciiOn>
 
       {/* Mobile Backdrop Overlay */}
       {mobileMenuOpen && (
@@ -353,12 +354,12 @@ export const Navbar = ({ soundEnabled, setSoundEnabled, onOpenContact, isDarkMod
               <ArrowUpRight size={14} className="text-zinc-400" />
             </button>
             <button
-              onClick={() => handleNavClick('#tools')}
+              onClick={() => handleNavClick('#about-me')}
               className="w-full px-4 py-3 rounded-2xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left font-bold text-sm text-zinc-900 dark:text-white flex items-center justify-between transition-colors"
             >
               <span className="flex items-center gap-2.5">
-                <Wrench size={17} weight="bold" className="text-orange-500" />
-                <span>Software Arsenal</span>
+                <User size={17} weight="bold" className="text-orange-500" />
+                <span>About</span>
               </span>
               <ArrowUpRight size={14} className="text-zinc-400" />
             </button>

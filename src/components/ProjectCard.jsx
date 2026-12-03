@@ -10,10 +10,10 @@ export const ProjectCard = ({ project, onSelect, soundEnabled }) => {
         playSound('pop', soundEnabled);
         onSelect(project);
       }}
-      className="group relative bg-white dark:bg-[#121215] rounded-3xl sm:rounded-4xl border border-zinc-200 dark:border-zinc-800/90 shadow-sm overflow-hidden hover:shadow-2xl transition-all duration-400 hover:-translate-y-2 hover:border-orange-500/40 flex flex-col cursor-pointer"
+      className="group relative bg-white dark:bg-[#121215] rounded-3xl sm:rounded-4xl border border-zinc-200 dark:border-zinc-800/90 shadow-xl shadow-black/5 dark:shadow-black/40 overflow-hidden hover:shadow-2xl transition-all duration-400 hover:-translate-y-2 hover:border-orange-500/40 flex flex-col cursor-pointer h-full"
     >
       {/* Top Visual Mockup Container */}
-      <div className={`h-64 sm:h-80 ${project.thumbnailImage ? 'p-0' : 'p-4'} bg-gradient-to-br ${project.heroColor} relative overflow-hidden flex items-center justify-center rounded-t-3xl sm:rounded-t-4xl`}>
+      <div data-ao-step="1" className={`h-64 sm:h-80 ${project.thumbnailImage ? 'p-0' : 'p-4'} bg-gradient-to-br ${project.heroColor} relative overflow-hidden flex items-center justify-center rounded-t-3xl sm:rounded-t-4xl`}>
         {project.thumbnailImage ? (
           <img 
             src={project.thumbnailImage} 
@@ -31,7 +31,7 @@ export const ProjectCard = ({ project, onSelect, soundEnabled }) => {
       </div>
 
       {/* Card Info Content - Clean Solid Base */}
-      <div className="p-6 sm:p-8 flex flex-col justify-between flex-1 space-y-5 relative z-10">
+      <div data-ao-step="2" className="p-6 sm:p-8 flex flex-col justify-between flex-1 space-y-5 relative z-10">
         
         {/* Subtle Ambient Bottom Gradient (Second Half Only - fades smoothly to transparent) */}
         <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-orange-500/[0.07] via-orange-500/[0.02] to-transparent pointer-events-none rounded-b-3xl sm:rounded-b-4xl -z-10" />

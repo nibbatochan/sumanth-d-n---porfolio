@@ -43,6 +43,11 @@ div[data-agentation-root] {
   zoom: calc(1 / 0.85) !important;
 }
 
+/* ascii-reveal places its canvases in viewport pixels; under html { zoom: 0.85 } they would draw 15% small and shifted */
+.ar-overlay {
+  zoom: calc(1 / 0.85);
+}
+
 /* Custom Sleek Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
@@ -90,3 +95,94 @@ div[data-agentation-root] {
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+/* ASCII Breathing Animation for Levi Ascend Trigger */
+@keyframes asciiBreathe {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+    filter: drop-shadow(0 0 6px rgba(244, 162, 97, 0.4));
+  }
+  50% {
+    transform: scale(1.08) translateY(-2px);
+    filter: drop-shadow(0 0 14px rgba(244, 162, 97, 0.85));
+  }
+}
+
+.animate-ascii-breathe {
+  animation: asciiBreathe 2.4s ease-in-out infinite;
+}
+
+
+/* Footer: at the bottom of the page the top button vibrates, silently, until the Ascend pod is hovered */
+@keyframes topShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(-2px, 1px) rotate(-3deg); }
+  20% { transform: translate(2px, -1px) rotate(3deg); }
+  30% { transform: translate(-2px, 0) rotate(-2deg); }
+  40% { transform: translate(2px, 1px) rotate(2deg); }
+  50% { transform: translate(-1px, -1px) rotate(-1deg); }
+  60% { transform: translate(1px, 0) rotate(1deg); }
+  70% { transform: translate(0, 0) rotate(0deg); }
+}
+.animate-top-shake {
+  animation: topShake 0.7s ease-in-out infinite;
+}
+
+/* Ascend logo button: the emblem spins behind the word, the chevrons nudge inward to say "click" */
+.ascend-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  --al-plate: #c7c8c9;
+  --al-edge: #a1a2a4;
+  --al-word: #0b0b0c;
+  --al-halo: rgba(255, 255, 255, 0.9);
+  --al-chev: #231f20;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.18));
+}
+.dark .ascend-logo {
+  --al-plate: #34353a;
+  --al-edge: #5f6065;
+  --al-word: #f3efe2;
+  --al-halo: rgba(9, 9, 11, 0.85);
+  --al-chev: #f3efe2;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+}
+.ascend-logo .al-plate { fill: var(--al-plate); }
+.ascend-logo .al-edge { fill: var(--al-edge); }
+.ascend-logo .al-ink { fill: #0b0b0c; }
+.ascend-logo .al-white { fill: #fff; }
+.ascend-logo .al-orange { fill: #f89943; }
+.ascend-logo .al-word path {
+  fill: var(--al-word);
+  stroke: var(--al-halo);
+  stroke-width: 30;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.ascend-logo .al-chev { fill: var(--al-chev); }
+.ascend-logo .al-emblem {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: alSpin 7s linear infinite;
+}
+.ascend-logo .al-chev-l { animation: alNudgeL 1.1s ease-in-out infinite; }
+.ascend-logo .al-chev-r { animation: alNudgeR 1.1s ease-in-out infinite; }
+/* a coin-turn about the vertical axis: scaleX follows cos, so the plate swings through its edge */
+@keyframes alSpin {
+  0% { transform: scaleX(1); }
+  12.5% { transform: scaleX(0.7071); }
+  25% { transform: scaleX(0); }
+  37.5% { transform: scaleX(-0.7071); }
+  50% { transform: scaleX(-1); }
+  62.5% { transform: scaleX(-0.7071); }
+  75% { transform: scaleX(0); }
+  87.5% { transform: scaleX(0.7071); }
+  100% { transform: scaleX(1); }
+}
+@keyframes alNudgeL { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(170px); } }
+@keyframes alNudgeR { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-170px); } }
+@media (prefers-reduced-motion: reduce) {
+  .ascend-logo .al-emblem, .ascend-logo .al-chev-l, .ascend-logo .al-chev-r { animation: none; }
+}

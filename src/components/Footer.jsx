@@ -8,11 +8,47 @@ import {
 } from '@phosphor-icons/react';
 import { designerProfile } from '../data/portfolioData';
 import { playSound } from '../utils/sound';
-
-export const Footer = ({ soundEnabled, onOpenContact, className = "", paused = false, fadeFrom = "from-white" }) => {
+import { AscendLogo } from './AscendLogo';
+export const Footer = ({ soundEnabled, onOpenContact, className = "", paused = false, fadeFrom = "from-white", onAscend }) => {
   const [bengaluruTime, setBengaluruTime] = useState('');
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
+
+  // Ascend hover grace timer
+  const [isAscendHovered, setIsAscendHovered] = useState(false);
+  const hoverTimerRef = useRef(null);
+  // at the bottom of the page the top button asks to be pressed
+  const [atBottom, setAtBottom] = useState(false);
+
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      setAtBottom(document.documentElement.scrollHeight - window.innerHeight - window.scrollY < 40);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    setIsAscendHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    hoverTimerRef.current = setTimeout(() => {
+      setIsAscendHovered(false);
+    }, 320);
+  };
+
+
 
   useEffect(() => {
     const updateTime = () => {
@@ -258,15 +294,45 @@ export const Footer = ({ soundEnabled, onOpenContact, className = "", paused = f
           </a>
         </div>
 
-        {/* Scroll to Top */}
-        <button
-          onClick={scrollToTop}
-          aria-label="Scroll back to top"
-          className="p-2.5 px-3.5 rounded-full bg-white/80 dark:bg-zinc-950/85 hover:bg-white dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-800 shadow-sm text-zinc-800 dark:text-zinc-200 dark:hover:text-white hover:scale-105 transition-all tactile-btn flex items-center gap-1.5 backdrop-blur-md"
+        {/* Scroll to Top & Ascend Button Pod with continuous hover zone */}
+        <div 
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          className="relative flex flex-col items-center"
         >
-          <ArrowUp size={14} weight="bold" />
-          <span className="text-[11px] font-bold">Top</span>
-        </button>
+          {/* Ascend Button: Appears on top of the Top button on hover, matching portfolio design system */}
+          <div 
+            className={`absolute bottom-[calc(100%+16px)] left-1/2 -translate-x-1/2 z-30 transition-all duration-200 ease-out ${
+              isAscendHovered 
+                ? 'opacity-100 translate-y-0 pointer-events-auto' 
+                : 'opacity-0 translate-y-2 pointer-events-none'
+            }`}
+          >
+            {/* Invisible hover bridge ensuring seamless mouse travel between buttons */}
+            <div className="absolute -bottom-3 left-0 right-0 h-4" />
+            
+            <button
+              onClick={() => {
+                playSound('pop', soundEnabled);
+                if (onAscend) onAscend();
+              }}
+              aria-label="Ascend to the top with Levi ODM"
+              className="block w-[164px] cursor-pointer transition-transform duration-150 active:scale-95 hover:scale-105"
+            >
+              <AscendLogo />
+            </button>
+          </div>
+
+          {/* Standard Top Button */}
+          <button
+            onClick={scrollToTop}
+            aria-label="Scroll back to top"
+            className={`relative p-2.5 px-3.5 rounded-full bg-white/80 dark:bg-zinc-950/85 hover:bg-white dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-800 shadow-sm text-zinc-800 dark:text-zinc-200 dark:hover:text-white transition-all tactile-btn flex items-center gap-1.5 backdrop-blur-md hover:border-orange-500/50 cursor-pointer ${atBottom && !isAscendHovered ? 'animate-top-shake' : ''}`}
+          >
+            <ArrowUp size={14} weight="bold" />
+            <span className="text-[11px] font-bold">Top</span>
+          </button>
+        </div>
 
       </div>
     </footer>

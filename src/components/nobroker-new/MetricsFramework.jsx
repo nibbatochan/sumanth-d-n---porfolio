@@ -66,9 +66,6 @@ export const MetricsFramework = () => {
                 <span className="text-xs font-mono font-bold text-orange-600 dark:text-orange-400 block">
                   01 · Commute checks inside the app · Problem 1
                 </span>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Baseline: 24 of 37 left for Maps constantly.
-                </p>
               </div>
 
               {/* Lever 2 */}
@@ -76,9 +73,6 @@ export const MetricsFramework = () => {
                 <span className="text-xs font-mono font-bold text-orange-600 dark:text-orange-400 block">
                   02 · Visit-to-offer rate · Problem 2
                 </span>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  No baseline. The survey did not ask.
-                </p>
               </div>
 
               {/* Lever 3 */}
@@ -86,9 +80,6 @@ export const MetricsFramework = () => {
                 <span className="text-xs font-mono font-bold text-orange-600 dark:text-orange-400 block">
                   03 · Alert-to-contact speed and opt-outs · Problem 3
                 </span>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Baseline: 8 of 37 turned alerts off.
-                </p>
               </div>
 
               {/* Lever 4 */}
@@ -96,9 +87,6 @@ export const MetricsFramework = () => {
                 <span className="text-xs font-mono font-bold text-orange-600 dark:text-orange-400 block">
                   04 · Redeem-code use for NoBroker services
                 </span>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  No baseline. A business-side input for NoBroker overall.
-                </p>
               </div>
 
             </div>

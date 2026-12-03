@@ -47,7 +47,7 @@ export const Rise = ({ delay = 0, className = '', children }) => {
 };
 
 // Wipes an image in from the top edge, once, when it scrolls into view.
-export const RevealImage = ({ src, alt, className = '' }) => {
+export const RevealImage = ({ src, alt, className = '', imgClassName = 'block w-full h-auto' }) => {
   const [ref, seen] = useInView(0.12);
   return (
     <div ref={ref} className={className}>
@@ -55,7 +55,7 @@ export const RevealImage = ({ src, alt, className = '' }) => {
         src={src}
         alt={alt}
         loading="lazy"
-        className="block w-full h-auto"
+        className={imgClassName}
         style={{
           clipPath: seen ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)',
           transition: `clip-path 900ms ${EASE_IN_OUT}`

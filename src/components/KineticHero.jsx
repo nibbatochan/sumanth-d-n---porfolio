@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowDown, Copy, Check, CheckCircle } from '@phosphor-icons/react';
+import { ArrowDown, Copy, Check } from '@phosphor-icons/react';
 import confetti from 'canvas-confetti';
 import gsap from 'gsap';
 import { animate, createTimeline } from 'animejs';
 import { designerProfile } from '../data/portfolioData';
+import { AsciiOn } from './AsciiOn';
 import { playSound } from '../utils/sound';
 import { AsciiCanvas } from './AsciiCanvas';
 import { PixelFlower } from './PixelFlower';
@@ -279,20 +280,6 @@ export const KineticHero = ({ soundEnabled, isDarkMode, onOpenContact, isLoaded 
         {/* Left 7 Columns: Status Badge, Headline with Flower & Portrait Capsule, Bio & Lowered CTAs */}
         <div className="lg:col-span-7 flex flex-col justify-center space-y-4 sm:space-y-3.5">
           
-          {/* Availability Status Badge with Pulse Indicator */}
-          <div ref={badgeRef} className="flex items-center gap-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs text-xs text-zinc-700 dark:text-zinc-200">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span className="font-semibold text-zinc-900 dark:text-white flex items-center gap-1.5 text-xs">
-                <CheckCircle size={14} weight="fill" className="text-emerald-500" />
-                <span>{designerProfile.status}</span>
-              </span>
-            </div>
-          </div>
-
           {/* Master Headline - Refined & Perfectly Scaled for Desktop & Mobile */}
           <div className="space-y-0.5 sm:space-y-1 text-zinc-900 dark:text-white select-none max-w-xl">
             
@@ -329,11 +316,13 @@ export const KineticHero = ({ soundEnabled, isDarkMode, onOpenContact, isLoaded 
                 className="inline-flex items-center justify-center rounded-full overflow-hidden border border-zinc-300 dark:border-zinc-700 shadow-md backdrop-blur-xs hover:border-orange-500 hover:shadow-orange-500/20 transition-all duration-300 select-none cursor-pointer h-8 sm:h-10 md:h-11 lg:h-12 w-22 sm:w-28 md:w-34 lg:w-38 shrink-0 group self-center bg-black"
               >
                 {/* Smooth pan from Face on right to Hand on left */}
-                <img 
-                  src="/sumanth-pixel-action.png" 
-                  alt="Sumanth D N Pixel Portrait" 
-                  className="w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] object-[84%_center] group-hover:object-[8%_center] group-hover:scale-105"
-                />
+                <AsciiOn ready={isLoaded} className="w-full h-full">
+                  <img 
+                    src="/sumanth-pixel-action.png" 
+                    alt="Sumanth D N Pixel Portrait" 
+                    className="w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] object-[84%_center] group-hover:object-[8%_center] group-hover:scale-105"
+                  />
+                </AsciiOn>
               </span>
               <span ref={productsTextRef} className="text-3xl sm:text-4xl md:text-5xl lg:text-[48px] font-sans font-bold tracking-tight leading-none self-center inline-block">
                 products &

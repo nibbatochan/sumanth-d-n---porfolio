@@ -11,12 +11,12 @@ export const PersonalStoryContext = () => {
           <div className="text-left space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-orange-600 dark:text-orange-400 font-bold mb-2">
             <CaretRight size={14} weight="bold" />
-            <span>01 · Context & The Starting Assumption</span>
+            <span>01 · Context & Starting Assumption</span>
           </div>
-          <KineticHeading 
+          <KineticHeading
             as="h2"
-            text="I started with an assumption, and the research refined it."
-            className="text-2xl sm:text-3xl md:text-4xl font-bold font-sans text-zinc-900 dark:text-white tracking-tight"
+            text="Commute tags were my first guess. Renters checked the rest themselves."
+            className="text-xl sm:text-2xl md:text-3xl font-bold font-sans text-zinc-900 dark:text-white tracking-tight"
           />
         </div>
           <p>
@@ -30,12 +30,12 @@ export const PersonalStoryContext = () => {
         {/* Narrative Sidebox: The Initial Statement */}
         <div className="lg:col-span-5 bg-[#FAF9F6] dark:bg-[#121215] border border-[#E5E3DC] dark:border-zinc-800/90 rounded-3xl p-6 sm:p-9 flex flex-col justify-center shadow-xs relative overflow-hidden">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-orange-600 dark:text-orange-400 font-bold mb-5">
+            <div className="flex items-center gap-2 whitespace-nowrap text-xs font-mono uppercase tracking-wider text-orange-600 dark:text-orange-400 font-bold mb-5">
               <LightbulbFilament size={16} weight="bold" />
               Starting Assumption (Hypothesis v1)
             </div>
             <blockquote className="text-zinc-800 dark:text-zinc-200 text-sm sm:text-base italic border-l-2 border-orange-500 pl-5 py-1 leading-relaxed">
-              "Fresh earners prioritize maximizing facility quality and minimizing commute time within a fixed budget. Comparing listings from multiple apps creates decision fatigue because they can't quickly tell which property is genuinely the best fit for their constraints. This unresolved comparison effort is a major reason users close the app or move to a competing app. If people can visualize their commute while browsing, the flow would end with fewer but better listings."
+              "Fresh earners want good facilities and a short commute on a fixed budget. Comparing listings across apps wears them out, and they can't tell which flat truly fits. People leave over that effort. If they can see their commute while browsing, they end with fewer, better listings."
             </blockquote>
           </div>
         </div>

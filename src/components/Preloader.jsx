@@ -1,133 +1,199 @@
-import React, { useState, useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import React, { useEffect, useRef, useState } from 'react';
 import { playSound } from '../utils/sound';
 
-export const Preloader = ({ onComplete, soundEnabled }) => {
-  const [percent, setPercent] = useState(0);
-  const [statusLog, setStatusLog] = useState('INITIALIZING PORTFOLIO TOKENS...');
-  const containerRef = useRef(null);
-  const isDoneRef = useRef(false);
+const MIN_MS = 2000; // long enough for the entrance to play out and be read
+const MAX_MS = 6000; // hard stop so a slow asset cannot hold the page
+const BAR = 32;
+const HASH = '#%@*+=/<>:';
 
-  const logs = [
-    'INITIALIZING DESIGN SYSTEMS & TOKENS...',
-    'SYNTHESIZING SELECTED CASE STUDIES...',
-    'CALIBRATING 3D ASCII DOVE ENGINE...',
-    'SYSTEM READY.'
-  ];
+// Hash-code morph: each character flickers through symbols and settles on its target, left to right.
+const morph = (target, t) => {
+  const n = target.length;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const settle = (t * 1.6 - i / n) ;
+    if (target[i] === ' ' || settle >= 1) { out += target[i]; continue; }
+    out += settle < 0 ? ' ' : HASH[Math.floor(Math.random() * HASH.length)];
+  }
+  return out;
+};
+
+// (kept for reference)
+// Dots: filled ● up to the progress, hollow ○ for the rest.
+const bar = (p) => {
+  const n = Math.round((p / 100) * BAR);
+  return `${'●'.repeat(n)}${'○'.repeat(BAR - n)}`;
+};
+
+// Everything the first screen needs: fonts, the page itself, and every eager image already in the DOM.
+// Lazy images (the ring, the case-study thumbnails below the fold) are not waited for; they load as you scroll.
+const collect = () => {
+  const jobs = [];
+  if (document.fonts && document.fonts.ready) jobs.push({ kind: 'fonts', label: 'fonts', p: document.fonts.ready.catch(() => {}) });
+  const imgs = Array.from(document.images).filter((img) => img.loading !== 'lazy' && !img.complete);
+  imgs.forEach((img, i) => {
+    jobs.push({
+      kind: 'images',
+      label: `image ${i + 1}/${imgs.length}`,
+      p: new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); }),
+    });
+  });
+  return jobs;
+};
+
+export const Preloader = ({ onComplete, soundEnabled }) => {
+  const [label, setLabel] = useState('loading');
+  const containerRef = useRef(null);
+  const dotRefs = useRef([]);
+  const pctRef = useRef(null);
+  const lineRef = useRef(null);
+  const isDoneRef = useRef(false);
 
   const handleFinish = () => {
     if (isDoneRef.current) return;
     isDoneRef.current = true;
-
-    if (containerRef.current) {
-      gsap.to(containerRef.current, {
-        yPercent: -100,
-        duration: 0.65,
-        ease: 'power3.inOut',
-        onComplete: () => {
-          onComplete();
-        }
-      });
-    } else {
-      onComplete();
-    }
+    const c = containerRef.current;
+    if (!c) { onComplete(); return; }
+    // exit runs as CSS transitions (compositor), so a busy main thread cannot make it stutter
+    c.setAttribute('data-exit', '1');
+    setTimeout(() => onComplete(), 1250);
   };
 
   useEffect(() => {
-    const totalDuration = 1500; // Exact 1.5 seconds duration
-    const startTime = performance.now();
-    let prevLogIndex = -1;
-    let animId = null;
+    const start = performance.now();
+    const jobs = collect();
+    let done = 0;
+    let shown = 0;
+    let lastP = -1;
+    let finished = false;
+    let cancelled = false;
+    let raf = 0;
 
-    // Smooth Ease-In-Out Cubic function
-    const easeInOutCubic = (x) => {
-      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    // progress is written straight to the DOM: no React re-render per frame
+    const paint = (p) => {
+      if (p === lastP) return;
+      lastP = p;
+      if (pctRef.current) pctRef.current.firstChild.nodeValue = String(p);
+      if (lineRef.current) lineRef.current.style.transform = `scaleX(${p / 100})`;
+      const n = Math.round((p / 100) * BAR);
+      dotRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const state = i < n ? 'on' : i === n && p < 100 ? 'head' : 'off';
+        if (el.dataset.s !== state) { el.dataset.s = state; el.textContent = state === 'off' ? '○' : '●'; }
+      });
     };
 
-    const update = (now) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / totalDuration);
-      const easedProgress = easeInOutCubic(progress);
-      
-      const currentPercent = Math.min(100, Math.floor(easedProgress * 100));
-      setPercent(currentPercent);
-
-      const logIndex = Math.min(Math.floor((currentPercent / 100) * logs.length), logs.length - 1);
-      if (logIndex !== prevLogIndex) {
-        prevLogIndex = logIndex;
-        setStatusLog(logs[logIndex]);
-        if (currentPercent > 0 && currentPercent < 100) {
-          playSound('type', soundEnabled);
-        }
-      }
-
-      if (progress < 1) {
-        animId = requestAnimationFrame(update);
-      } else {
-        setPercent(100);
-        setStatusLog(logs[logs.length - 1]);
+    const tick = () => {
+      const elapsed = performance.now() - start;
+      // The page is often already cached when this mounts, so real progress alone starts near 100.
+      // Count up on a time curve instead, and let real readiness only hold it back, never push it ahead.
+      const t = Math.min(1, elapsed / MIN_MS);
+      const curve = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const real = jobs.length ? done / jobs.length : 1;
+      const target = finished ? 1 : Math.min(0.99, Math.min(curve, real));
+      shown += (target - shown) * 0.2;
+      paint(finished ? 100 : Math.min(99, Math.floor(shown * 100)));
+      if (finished || elapsed > MAX_MS) {
+        paint(100);
         playSound('success', soundEnabled);
-        
-        // Small graceful pause at 100% before smooth slide-up
-        setTimeout(() => {
-          handleFinish();
-        }, 120);
+        const t0 = performance.now();
+        const step = (now) => {
+          const k = Math.min(1, (now - t0) / 700);
+          setLabel(k < 1 ? morph('ready', k) : 'ready');
+          if (k < 1) requestAnimationFrame(step);
+          else setTimeout(handleFinish, 120);
+        };
+        requestAnimationFrame(step);
+        return;
       }
+      raf = requestAnimationFrame(tick);
     };
 
-    animId = requestAnimationFrame(update);
+    jobs.forEach((j) => j.p.then(() => { if (!cancelled) done += 1; }));
+    Promise.all(jobs.map((j) => j.p)).then(() => {
+      if (cancelled) return;
+      setTimeout(() => { finished = true; }, Math.max(0, MIN_MS - (performance.now() - start)));
+    });
 
-    // Failsafe safety fallback (guaranteed dismissal)
-    const safetyTimeout = setTimeout(() => {
-      handleFinish();
-    }, 2200);
-
-    return () => {
-      if (animId) cancelAnimationFrame(animId);
-      clearTimeout(safetyTimeout);
-    };
+    const safety = setTimeout(() => { finished = true; }, MAX_MS);
+    raf = requestAnimationFrame(tick);
+    return () => { cancelled = true; cancelAnimationFrame(raf); clearTimeout(safety); };
   }, [soundEnabled]);
 
+  const sans = "'Plus Jakarta Sans', system-ui, sans-serif";
+
   return (
-    <div
-      ref={containerRef}
-      className="fixed inset-0 z-[9999] bg-[#09090B] text-white flex flex-col justify-between p-8 sm:p-12 select-none overflow-hidden"
-    >
-      {/* Top Header Bar */}
-      <div className="flex justify-between items-center text-xs font-mono text-zinc-400 border-b border-zinc-800 pb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping" />
-          <span className="font-semibold text-zinc-200 tracking-wider">SUMANTH REDDY — PORTFOLIO</span>
-        </div>
-        <span className="text-zinc-500 hidden sm:inline tracking-wider">UI/UX & GRAPHIC DESIGNER</span>
-      </div>
+    <div ref={containerRef} className="pl-root fixed inset-0 z-[9999] bg-[#09090B] text-white select-none overflow-hidden flex items-center justify-center">
+      <style>{`
+        .pl-root { will-change: transform; transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1) 0.4s; }
+        .pl-root[data-exit] { transform: translate3d(0, -100%, 0); }
+        .pl-fade, .pl-rise { transition: opacity 0.45s cubic-bezier(0.23, 1, 0.32, 1), transform 0.45s cubic-bezier(0.23, 1, 0.32, 1); }
+        .pl-root[data-exit] .pl-fade, .pl-root[data-exit] .pl-rise { opacity: 0; transform: translate3d(0, -14px, 0); transition-delay: var(--x, 0s); }
+        .pl-in-up { animation: pl-up 1.1s cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: var(--d, 0s); }
+        .pl-in-word { animation: pl-word 1.2s cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: var(--d, 0s); }
+        @keyframes pl-up { from { opacity: 0; transform: translate3d(0, 12px, 0) } to { opacity: 1; transform: none } }
+        @keyframes pl-word { from { transform: translate3d(0, 115%, 0) } to { transform: none } }
+        @keyframes pl-wave { 0%,100% { opacity: .22 } 50% { opacity: .7 } }
+        @keyframes pl-head { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+        .pl-dot[data-s="off"] { color: #52525b; animation: pl-wave 2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+        .pl-dot[data-s="on"] { color: #fbbf24; }
+        .pl-dot[data-s="head"] { color: #fb923c; animation: pl-head 0.8s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) {
+          .pl-in-up, .pl-in-word { animation: pl-fade-only 0.4s ease both; }
+          .pl-dot { animation: none !important }
+          .pl-root[data-exit] { transform: none; opacity: 0; transition: opacity 0.3s ease; }
+          @keyframes pl-fade-only { from { opacity: 0 } to { opacity: 1 } }
+        }
+      `}</style>
 
-      {/* Center Percentage & Smooth Eased Bar */}
-      <div className="my-auto space-y-5 max-w-xl">
-        <div className="flex items-baseline gap-2">
-          <span className="font-serif italic text-7xl sm:text-9xl font-bold tracking-tighter text-white tabular-nums">
-            {percent}
-          </span>
-          <span className="text-3xl sm:text-5xl font-mono text-orange-500 font-bold">%</span>
-        </div>
+      <div className="pl-fade absolute top-6 left-6 sm:top-8 sm:left-10 font-mono text-[11px] tracking-[0.2em] uppercase text-zinc-500">Portfolio 2026</div>
+      <div className="pl-fade absolute top-6 right-6 sm:top-8 sm:right-10 font-mono text-[11px] tracking-[0.2em] uppercase text-orange-500 w-16 text-right">{label}</div>
 
-        {/* Easing Progress Bar */}
-        <div className="w-full bg-zinc-900 border border-zinc-800 h-2 rounded-full overflow-hidden p-0.5 shadow-inner">
-          <div 
-            className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 rounded-full transition-all duration-75 ease-out shadow-sm"
-            style={{ width: `${percent}%` }}
+      {/* centred stack */}
+      <div className="flex flex-col items-center text-center px-6">
+        <div className="pl-fade mb-6" style={{ '--x': '0s' }}>
+          <img
+            className="pl-in-up h-12 sm:h-14 w-auto"
+            style={{ '--d': '0.1s', filter: 'invert(1) brightness(2)', mixBlendMode: 'screen' }}
+            src="/sumanth_signature.png"
+            alt=""
+            draggable="false"
           />
         </div>
 
-        <p className="font-mono text-xs text-amber-400 tracking-widest animate-pulse">
-          &gt; {statusLog}
-        </p>
+        <h1 className="flex gap-[0.3em]" style={{ fontFamily: sans, fontWeight: 400, fontSize: 'clamp(1.75rem, 4.5vw, 3rem)', letterSpacing: '-0.025em', lineHeight: 1.1 }}>
+          {['Sumanth', 'Reddy'].map((w, i) => (
+            <span key={w} className="overflow-hidden pb-[0.15em] -mb-[0.15em] inline-block">
+              <span className="pl-rise inline-block" style={{ '--x': `${0.04 * (i + 1)}s` }}>
+                <span className="pl-in-word inline-block text-zinc-100" style={{ '--d': `${0.35 + i * 0.14}s` }}>{w}</span>
+              </span>
+            </span>
+          ))}
+        </h1>
+
+        <div className="pl-fade" style={{ '--x': '0.1s' }}>
+          <p className="pl-in-up mt-3 font-mono text-[11px] tracking-[0.2em] uppercase text-zinc-500" style={{ '--d': '0.75s' }}>Product &amp; graphic designer</p>
+        </div>
+
+        {/* dotted ASCII loader: filled dots follow real progress, the lead dot breathes, the rest ripple */}
+        <div className="pl-fade" style={{ '--x': '0.14s' }}>
+          <div className="pl-in-up mt-9 flex items-center gap-4 font-mono text-[13px] leading-none" style={{ '--d': '0.9s' }} aria-hidden="true">
+            <span className="flex gap-[0.4em]">
+              {Array.from({ length: BAR }, (_, i) => (
+                <span key={i} ref={(el) => { dotRefs.current[i] = el; }} data-s="off" className="pl-dot" style={{ '--d': `${i * 55}ms` }}>○</span>
+              ))}
+            </span>
+            <span className="tabular-nums text-zinc-300 w-10 text-left" style={{ fontFamily: sans, fontWeight: 400, fontSize: '1rem', letterSpacing: '-0.01em' }}>
+              <span ref={pctRef}>0</span><span className="text-orange-500">%</span>
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Bottom Footer Bar */}
-      <div className="flex justify-between items-end text-[11px] font-mono text-zinc-500 border-t border-zinc-800 pt-4">
-        <span>UI/UX PRODUCT • BRANDING • CREATIVE TECH</span>
-        <span>BENGALURU, IN 🇮🇳</span>
+      <div className="pl-fade absolute bottom-8 inset-x-0 text-center font-mono text-[11px] tracking-[0.2em] uppercase text-zinc-600">Bengaluru, India</div>
+
+      <div className="absolute bottom-0 inset-x-0 h-px bg-white/10">
+        <div ref={lineRef} className="h-full bg-orange-500 origin-left" style={{ transform: 'scaleX(0)', willChange: 'transform' }} />
       </div>
     </div>
   );

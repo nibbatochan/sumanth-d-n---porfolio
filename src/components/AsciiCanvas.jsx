@@ -241,15 +241,11 @@ export const AsciiCanvas = ({ soundEnabled = true, isDarkMode = true, paused = f
       <div className="absolute top-0 right-0 z-20 flex items-center gap-2">
         <button
           onClick={handleShuffleColor}
-          aria-label={`Shuffle dove color palette. Current: ${currentTheme.name}`}
-          className="px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-zinc-900/95 text-zinc-900 dark:text-white border border-zinc-200 dark:border-zinc-800 shadow-sm text-xs font-mono font-medium flex items-center gap-2 tactile-btn backdrop-blur-md transition-all hover:border-zinc-300 dark:hover:border-zinc-700"
-          title="Shuffle ink color"
+          aria-label={`Change dove colour. Current: ${currentTheme.name}`}
+          className="w-9 h-9 rounded-full bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 shadow-sm flex items-center justify-center tactile-btn backdrop-blur-md transition-all hover:border-zinc-300 dark:hover:border-zinc-700 active:scale-90"
+          title="Change colour"
         >
-          <span className={`w-2.5 h-2.5 rounded-full ${currentTheme.dotClass} shadow-xs`} />
-          <span className="text-[11px] text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-white font-semibold">
-            {currentTheme.name}
-          </span>
-          <ArrowsClockwise size={13} weight="bold" className="transition-transform group-hover:rotate-180 duration-500 text-zinc-400 dark:text-zinc-500" />
+          <span className={`w-4 h-4 rounded-full ${currentTheme.dotClass} shadow-xs`} />
         </button>
       </div>
 

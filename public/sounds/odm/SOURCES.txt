@@ -1,0 +1,4 @@
+Sound effects in this folder are CC0 (public domain), from OpenGameArt:
+- wind-whoosh.ogg: "wind woosh loop" by SketchMan3 - https://opengameart.org/content/wind-whoosh-loop
+- swish-1..13.wav: "Swishes" by artisticdude - https://opengameart.org/content/swishes-sound-pack
+License: https://creativecommons.org/publicdomain/zero/1.0/

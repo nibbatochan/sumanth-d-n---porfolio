@@ -22,11 +22,11 @@ test.describe('AI Playground Feature Suite', () => {
     // Verify all 3 cards in the row are rendered
     const flowsyCard = page.locator('article').filter({ hasText: 'Flowsy' });
     const namegeniusCard = page.locator('article').filter({ hasText: 'NameGenius' });
-    const comingSoonCard = page.locator('article').filter({ hasText: 'Coming Soon' });
+    const composiCard = page.locator('article').filter({ hasText: 'Composi' });
 
     await expect(flowsyCard).toBeVisible();
     await expect(namegeniusCard).toBeVisible();
-    await expect(comingSoonCard).toBeVisible();
+    await expect(composiCard).toBeVisible();
 
     // Verify Flowsy card content: project name, small explanation, circular CTA button
     await expect(flowsyCard.locator('h2')).toHaveText('Flowsy');
@@ -39,6 +39,11 @@ test.describe('AI Playground Feature Suite', () => {
     await expect(namegeniusCard.getByText(/Brand names that you can actually own/i)).toBeVisible();
     await expect(namegeniusCard.getByRole('link', { name: /Launch NameGenius/i })).toHaveAttribute('href', 'https://namegenius-lilac.vercel.app');
     await expect(namegeniusCard.getByRole('button', { name: /Details/i })).not.toBeVisible();
+
+    // Verify Composi card content: project name, small explanation, circular CTA button
+    await expect(composiCard.locator('h2')).toHaveText('Composi');
+    await expect(composiCard.getByText(/A looping music maker/i)).toBeVisible();
+    await expect(composiCard.getByRole('link', { name: /Launch Composi/i })).toHaveAttribute('href', 'https://composi.vercel.app');
 
     // 5. Navigate back to Home
     await page.getByRole('button', { name: /Back to Portfolio/i }).click();
