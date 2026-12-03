@@ -1,61 +1,53 @@
-/* NameGenius project page motion + small parts. Accent: portfolio orange. Screens keep their own colors. */
-
-/* Keycap letters */
-.ng-cap {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 0.9em; padding: 0.1em 0.18em 0.16em;
-  font: 800 clamp(2rem, 7vw, 4.5rem)/1 'JetBrains Mono', ui-monospace, monospace;
-  color: #18181B; background: #fff; border: 2px solid #18181B; border-radius: 10px;
-  box-shadow: 0 5px 0 #18181B; will-change: transform;
+/* Hallmark · redesign: full · genre: modern-minimal · theme: site orange and zinc · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: the ASCII texture, kept faint and tokenised */
+:root {
+  --ng-accent: #ea580c;
+  --ng-accent-dark: #f97316;
+  --ng-paper: #faf9f6;
+  --ng-paper-dark: #09090b;
+  --ng-ink: #18181b;
+  --ng-ink-faint: rgb(113 113 122 / 0.55);
+  --ng-texture: rgb(113 113 122 / 0.08);
+  --ng-texture-dark: rgb(161 161 170 / 0.07);
+  --ng-curtain: #e7e5e4;
+  --ng-curtain-dark: #18181b;
+  --ng-strip: #ebebed;
+  --ng-mask-stop: #000;
 }
-.dark .ng-cap { color: #fff; background: #17171A; border-color: #fff; box-shadow: 0 5px 0 #fff; }
 
-/* Domain check pill */
-.ng-pill {
-  display: inline-flex; align-items: center; gap: 8px; min-width: 88px; justify-content: center;
-  padding: 3px 12px; border: 1.5px solid currentColor; border-radius: 999px;
-  font: 700 0.7em/1.6 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em;
-  color: #71717A; transition: color 160ms ease-out;
-}
-.ng-pill i { width: 7px; height: 7px; background: currentColor; border-radius: 1px; }
-.ng-pill-ok { color: #16A34A; }
-.ng-pill-bad { color: #DC2626; }
-.ng-dots { display: inline-flex; gap: 4px; }
-.ng-dots b { width: 5px; height: 5px; background: currentColor; animation: ngDot 0.6s steps(1) infinite; }
-.ng-dots b:nth-child(2) { animation-delay: 0.2s; }
-.ng-dots b:nth-child(3) { animation-delay: 0.4s; }
-@keyframes ngDot { 0% { opacity: 0.2; } 33% { opacity: 1; } 66% { opacity: 0.2; } }
+/* Frame border (the marching ASCII edge from the main page) takes the site colours */
+.ng-edge { --ab-accent: var(--ng-accent); --ab-bg: var(--ng-paper); }
+.dark .ng-edge { --ab-accent: var(--ng-accent-dark); --ab-bg: var(--ng-paper-dark); }
 
-/* Section body waits for the pill */
-.ng-body { opacity: 0; transform: translateY(18px); transition: opacity 500ms cubic-bezier(0.23, 1, 0.32, 1), transform 500ms cubic-bezier(0.23, 1, 0.32, 1); }
-.ng-body.ng-go { opacity: 1; transform: none; }
+/* Curtain: an ASCII cover that a sprite pushes off a block */
+.ng-curtain { position: relative; overflow: clip; padding: var(--space-md, 16px); margin: calc(-1 * var(--space-md, 16px)); }
+.ng-curtain__mover { position: absolute; inset: 0; z-index: 5; will-change: transform; }
+.ng-curtain__cover { position: absolute; inset: 0; overflow: hidden; background: var(--ng-curtain); border-left: 2px solid var(--ng-accent); color: var(--ng-ink); }
+.dark .ng-curtain__cover { background: var(--ng-curtain-dark); color: var(--ng-paper); }
+.ng-curtain__ascii { margin: 0; font: 10px/10px ui-monospace, 'JetBrains Mono', Consolas, monospace; white-space: pre; color: var(--ng-ink-faint); user-select: none; }
+.ng-curtain__cat { position: absolute; left: 0; bottom: 8px; transform: translateX(-100%); z-index: 6; }
+.ng-curtain[data-done='true'] .ng-curtain__mover { display: none; }
 
-/* CRT power-on: a line, then full width, then full height, then the glow fades */
-.ng-crt-wrap { position: relative; overflow: hidden; }
-.ng-crt { animation: ngCrt 800ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-@keyframes ngCrt {
-  0%   { clip-path: inset(49.7% 48% 49.7% 48%); filter: brightness(2.4); }
-  35%  { clip-path: inset(49.7% 0 49.7% 0); filter: brightness(2.4); }
-  70%  { clip-path: inset(0 0 0 0); filter: brightness(1.7); }
-  100% { clip-path: inset(0 0 0 0); filter: brightness(1); }
-}
-.ng-scan { position: absolute; inset: 0; pointer-events: none; opacity: 0.07;
-  background: repeating-linear-gradient(to bottom, transparent 0 2px, #000 2px 3px); mix-blend-mode: multiply; }
+.ng-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ng-shots img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ng-shots img[data-now] { opacity: 1; }
 
-/* Cat bolt and hit spark */
-.ng-bolt { position: absolute; left: 70px; bottom: 33px; width: 22px; height: 4px; background: #22D3EE; box-shadow: 0 0 0 1px #0E7490, 0 0 10px #22D3EE; }
-.ng-spark { position: absolute; right: 8px; bottom: 22px; width: 26px; height: 26px; background: radial-gradient(circle, #FEF08A 0 30%, #F97316 31% 60%, transparent 62%); }
+/* Landscape stage for a portrait screenshot */
+.ng-paper { background: var(--ng-strip); }
+.ng-fade { animation: ngFade 220ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes ngFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* Terminal log */
-.ng-term { font: 500 0.875rem/1.7 'JetBrains Mono', monospace; }
-.ng-line { opacity: 0; transform: translateX(-8px); transition: opacity 220ms ease-out, transform 220ms ease-out; }
-.ng-line.ng-on { opacity: 1; transform: none; }
-.ng-cur::after { content: '_'; margin-left: 2px; color: #F97316; animation: ngBlink 1s steps(1) infinite; }
-@keyframes ngBlink { 50% { opacity: 0; } }
+/* Faint ASCII texture, right side of the page */
+.ng-bg-ascii { margin: 0; font: 11px/11px ui-monospace, 'JetBrains Mono', Consolas, monospace; white-space: pre; color: var(--ng-texture); user-select: none; -webkit-mask-image: linear-gradient(to left, var(--ng-mask-stop) 20%, transparent 90%); mask-image: linear-gradient(to left, var(--ng-mask-stop) 20%, transparent 90%); }
+.dark .ng-bg-ascii { color: var(--ng-texture-dark); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ng-body { opacity: 1; transform: none; transition: none; }
-  .ng-crt { animation: none; }
-  .ng-line { opacity: 1; transform: none; transition: none; }
-  .ng-dots b, .ng-cur::after { animation: none; }
+  .ng-curtain__mover { display: none; }
+  .ng-fade { animation: none; }
 }
+
+/* Quiet pulse on the active item left rail */
+.ng-rail { position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--ng-accent); opacity: 0.12; animation: ngRail 2.8s ease-in-out infinite; }
+.dark .ng-rail { background: var(--ng-accent-dark); }
+@keyframes ngRail { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .ng-rail { animation: none; opacity: 0.25; } }

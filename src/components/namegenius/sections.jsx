@@ -1,211 +1,520 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowUpRight, PaintBrush, Sparkle, Waveform } from '@phosphor-icons/react';
 import { ngData } from '../../data/namegeniusData';
 import { useInView, usePrefersReducedMotion } from '../../utils/aboutMotion';
-import { CrtScreen, KeycapTitle, NgSection, SpriteCanvas, drawMantis, useScrollProgress } from './motion';
+import { Rise } from '../nobroker-new/motion-bits';
+import { FrameEdge } from '../about/PhotoFrame';
+import '../about/about.css';
+import { SpriteCanvas, catWith } from './motion';
+import './namegenius.css';
 
-const mono = 'font-mono';
-const frame = 'rounded-2xl border-2 border-zinc-900 dark:border-white bg-white dark:bg-[#17171A] shadow-[0_6px_0_#18181B] dark:shadow-[0_6px_0_#fff] overflow-hidden';
+const kicker = 'flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-orange-600 dark:text-orange-400 font-bold';
+const h2c = 'text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-zinc-900 dark:text-white';
+const pc = 'text-base sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed';
+const mono = 'text-[11px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold';
+const label = 'font-mono text-[11px] font-semibold text-zinc-400 dark:text-zinc-500';
+// Crisp orange chevron for kickers (replaces the pixelated caret icon).
+const Chevron = () => (
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" className="text-orange-600 dark:text-orange-400 shrink-0">
+    <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
-// Items appear one after another once the list is on screen.
-const useStaggerOn = (count, gap = 140) => {
-  const ref = useRef(null);
-  const seen = useInView(ref, { threshold: 0.3 });
+const SHOW_DECISIONS = false;
+const wrap = 'py-10 sm:py-12 border-b border-zinc-200 dark:border-zinc-800 space-y-6';
+
+// ---------------------------------------------------------------- ASCII helpers
+const GL = '+-=#*%@/<>01';
+const scramble = (t, k) => t.split('').map((c, i) => (c === ' ' || i < k ? c : GL[(Math.random() * GL.length) | 0])).join('');
+
+// Text that starts as ASCII noise and resolves left to right once `on` turns true.
+const DecodeText = ({ text, on, ms = 700 }) => {
   const reduced = usePrefersReducedMotion();
-  const [n, setN] = useState(reduced ? count : 0);
+  const [out, setOut] = useState(() => (reduced ? text : scramble(text, 0)));
   useEffect(() => {
-    if (!seen || reduced) return undefined;
-    const t = setInterval(() => setN((v) => { if (v + 1 >= count) clearInterval(t); return v + 1; }), gap);
-    return () => clearInterval(t);
-  }, [seen, reduced, count, gap]);
-  return [ref, n];
+    if (reduced) { setOut(text); return undefined; }
+    if (!on) return undefined;
+    const t0 = performance.now();
+    const id = setInterval(() => {
+      const k = Math.floor(((performance.now() - t0) / ms) * text.length);
+      if (k >= text.length) { setOut(text); clearInterval(id); } else setOut(scramble(text, k));
+    }, 40);
+    return () => clearInterval(id);
+  }, [on, text, ms, reduced]);
+  return (<><span aria-hidden="true">{out}</span><span className="ng-vh">{text}</span></>);
 };
 
-// ---------------------------------------------------------------- 0. Hero
-export const NgHero = ({ soundEnabled }) => {
-  const d = ngData.hero;
-  const [crt, setCrt] = useState(false);
-  const [text, setText] = useState(false);
+const ASCII = (() => {
+  const set = ' .:-=+*#%@';
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const rows = [];
+  for (let y = 0; y < 70; y++) {
+    let r = '';
+    for (let x = 0; x < 170; x++) {
+      const w = 0.5 + 0.5 * Math.sin(x / 9 + y / 5);
+      r += set[Math.min(set.length - 1, Math.floor((w * 0.6 + rnd() * 0.5) * set.length))];
+    }
+    rows.push(r);
+  }
+  return rows.join('\n');
+})();
+
+// Faint ASCII texture on the right side of the page.
+export const AsciiBg = () => <pre aria-hidden="true" className="ng-bg-ascii">{ASCII}</pre>;
+
+// A cat pushes an ASCII cover off a block, left to right, once, when the block scrolls in.
+const Curtain = ({ children, cat = 'goggles', delay = 0, ms = 2800 }) => {
+  const wrapRef = useRef(null);
+  const mover = useRef(null);
+  const reduced = usePrefersReducedMotion();
+  const seen = useInView(wrapRef, { threshold: 0.2 });
+  const [done, setDone] = useState(false);
   useEffect(() => {
-    const a = setTimeout(() => setText(true), 800);
-    const b = setTimeout(() => setCrt(true), 1000);
-    return () => { clearTimeout(a); clearTimeout(b); };
-  }, []);
+    if (!seen || reduced || !mover.current) return undefined;
+    const a = mover.current.animate(
+      [
+        { transform: 'translateX(0)', opacity: 0, offset: 0 },
+        { opacity: 1, offset: 0.14 },
+        { opacity: 1, offset: 0.82 },
+        { transform: 'translateX(105%)', opacity: 0, offset: 1 },
+      ],
+      { duration: ms, delay, easing: 'cubic-bezier(0.37, 0, 0.2, 1)', fill: 'forwards' },
+    );
+    a.onfinish = () => setDone(true);
+    return () => a.cancel();
+  }, [seen, reduced, ms, delay]);
   return (
-    <section id="ng-hero" className="pt-28 sm:pt-32 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-      <div className="lg:col-span-6 space-y-6">
-        <p className={`${mono} text-sm sm:text-base uppercase tracking-widest text-orange-600 dark:text-orange-400`}>{d.label}</p>
-        <KeycapTitle lines={d.titleLines} soundEnabled={soundEnabled} />
-        <div className={`ng-body ${text ? 'ng-go' : ''} space-y-6`}>
-          <p className="text-lg sm:text-xl leading-relaxed text-zinc-700 dark:text-zinc-300 max-w-xl">{d.line}</p>
-          <dl className={`${mono} text-xs sm:text-sm grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5`}>
-            {d.meta.map(([k, v]) => (
-              <React.Fragment key={k}><dt className="uppercase tracking-widest text-zinc-500">{k}</dt><dd className="text-zinc-900 dark:text-white">{v}</dd></React.Fragment>
-            ))}
-          </dl>
-          <a href={ngData.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold text-sm hover:bg-orange-600 dark:hover:bg-orange-500 dark:hover:text-white transition-colors">
-            Open the live app <ArrowUpRight weight="bold" />
-          </a>
+    <div ref={wrapRef} className="ng-curtain" data-done={done || reduced}>
+      {children}
+      {!reduced && (
+        <div ref={mover} className="ng-curtain__mover" aria-hidden="true">
+          <div className="ng-curtain__cover"><pre className="ng-curtain__ascii">{ASCII}</pre></div>
+          <div className="ng-curtain__cat"><SpriteCanvas draw={catWith(cat, true)} w={56} h={60} scale={2} /></div>
         </div>
+      )}
+    </div>
+  );
+};
+
+// A screenshot in the gallery's marching-ASCII frame. `landscape` puts a portrait picture in a 16:10 stage with room around it.
+const Frame = ({ src, alt, zoom, landscape = false }) => (
+  <div className="ng-edge relative m-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+    <FrameEdge />
+    <div className={`overflow-hidden rounded-xl ${landscape ? 'ng-paper' : ''}`} style={zoom || landscape ? { aspectRatio: '16 / 10' } : undefined}>
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        className="block w-full h-auto"
+        style={landscape
+          ? { width: '100%', height: '100%', objectFit: 'contain', padding: '5% 0' }
+          : zoom ? { width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom.s})`, transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+      />
+    </div>
+  </div>
+);
+
+// Kicker and heading. Inside a pinned stage it stays centred with the content it introduces.
+const StageHead = ({ num, title, small = false, center = false }) => {
+  const ref = useRef(null);
+  const seen = useInView(ref, { threshold: 0.4 });
+  return (
+    <div ref={ref} className={`space-y-3 max-w-3xl ${center ? 'mx-auto text-center' : ''}`}>
+      {num && <div className={`${kicker} ${center ? 'justify-center' : ''}`}><Chevron /><span>{num}</span></div>}
+      <h2 className={small ? 'text-xl sm:text-2xl font-bold tracking-tight leading-tight text-zinc-900 dark:text-white' : h2c}><DecodeText text={title} on={seen} /></h2>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- pin: a tall track with a sticky stage; scroll steps through `count` beats
+const usePin = (count, per, compact = false) => {
+  const reduced = usePrefersReducedMotion();
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 64rem)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 64rem)');
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  const pinned = wide && !reduced;
+  const track = useRef(null);
+  const stage = useRef(null);
+  const [now, setNow] = useState(pinned ? -1 : count - 1);
+  const [p, setP] = useState(pinned ? 0 : 1);
+  const last = useRef([-2, -1]);
+  useEffect(() => {
+    if (!pinned) { setNow(count - 1); setP(1); return undefined; }
+    const box = track.current?.closest('.overflow-y-auto');
+    if (!box) return undefined;
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      const sr = box.getBoundingClientRect();
+      const r = track.current.getBoundingClientRect();
+      const sh = stage.current.getBoundingClientRect().height;
+      const scrolled = sr.top + 72 - r.top;
+      // The last beat lands at 85% of the track, so the stage lets go soon after it finishes.
+      const pp = Math.min(1, Math.max(0, scrolled / Math.max(1, (r.height - sh) * 0.85)));
+      const idx = r.top > sr.top + sr.height * 0.7 ? -1 : Math.min(count - 1, Math.floor(pp * count));
+      if (idx !== last.current[0]) { last.current[0] = idx; setNow(idx); }
+      if (Math.abs(pp - last.current[1]) > 0.003) { last.current[1] = pp; setP(pp); }
+    };
+    const tick = () => { if (!raf) raf = requestAnimationFrame(run); };
+    box.addEventListener('scroll', tick, { passive: true });
+    window.addEventListener('resize', tick);
+    tick();
+    return () => { box.removeEventListener('scroll', tick); window.removeEventListener('resize', tick); cancelAnimationFrame(raf); };
+  }, [pinned, count]);
+  const trackProps = { ref: track, style: pinned ? { height: `${count * per + 10}vh` } : undefined };
+  const stageProps = { ref: stage, className: pinned ? (compact ? 'sticky top-[max(72px,calc(50vh-170px))] space-y-5' : 'sticky top-[72px] h-[calc(100vh-96px)] flex flex-col justify-center gap-5') : 'space-y-5' };
+  return { pinned, now, p, trackProps, stageProps };
+};
+
+// Head and content sit in one sticky stage, so the heading never drifts away from what it introduces.
+// Direction of scroll: 1 forward, -1 when scrolled back.
+const useDir = (p) => {
+  const prev = useRef(p);
+  const dir = useRef(1);
+  if (p > prev.current + 1e-4) dir.current = 1;
+  else if (p < prev.current - 1e-4) dir.current = -1;
+  prev.current = p;
+  return dir.current;
+};
+
+const Pin = ({ count, per, compact = false, head, children }) => {
+  const { pinned, now, p, trackProps, stageProps } = usePin(count, per, compact);
+  const dir = useDir(p);
+  return (
+    <div {...trackProps}>
+      <div {...stageProps}>
+        {head}
+        {children({ pinned, now, p, dir })}
       </div>
-      <div className="lg:col-span-6">
-        <div className={frame} style={{ minHeight: 220 }}>
-          <div className="flex gap-1.5 px-4 py-2.5 border-b-2 border-zinc-900 dark:border-white bg-[#fae127]">
-            <i className="w-2.5 h-2.5 rounded-full bg-zinc-900" /><i className="w-2.5 h-2.5 rounded-full bg-zinc-900/60" /><i className="w-2.5 h-2.5 rounded-full bg-zinc-900/30" />
-          </div>
-          {crt && <CrtScreen src="/namegenius/d01-home.webp" alt="NameGenius home screen with the NG-01 pocket game console" />}
-        </div>
+    </div>
+  );
+};
+
+// An item that slides in from the left or right as its beat arrives. No box: grouping comes from a rule above.
+const Slide = ({ i, now, pinned, side, children, className = '' }) => {
+  const on = i <= now;
+  const from = side === 'l' ? '-translate-x-16' : 'translate-x-16';
+  const state = !pinned ? '' : on ? 'opacity-100' : `opacity-0 ${from}`;
+  const active = pinned && i === now;
+  return (
+    <div className={`relative pl-5 transition-[transform,opacity] duration-500 ease-out ${state} ${className}`}>
+      {active && <span aria-hidden="true" className="ng-rail" />}
+      {children}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- Overview (under the header)
+export const OverviewBody = () => (
+  <div className="w-full pt-2 pb-8 border-b border-zinc-200 dark:border-zinc-800">
+    <Curtain cat="goggles" delay={400} ms={2800}><Frame src="/namegenius/d01-home.webp" alt="NameGenius home screen with the NG-01 pocket console" /></Curtain>
+  </div>
+);
+
+// ---------------------------------------------------------------- 01 Product
+export const Product = () => {
+  const d = ngData.product;
+  const steps = d.steps;
+  const n = steps.length;
+  return (
+    <section id="ng-product" className={wrap}>
+      <div className="space-y-3 max-w-3xl">
+        <div className={kicker}><Chevron /><span>{d.kicker}</span></div>
+        <h2 className={h2c}>{d.title}</h2>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Rise><p className={pc}>{d.text}</p></Rise>
+        <Rise delay={80}><p className={pc}>{d.game}</p></Rise>
+      </div>
+      <Pin count={n} per={42} compact head={<StageHead title={d.walkTitle} small />}>
+        {({ pinned, now, p, dir }) => {
+          const cur = Math.max(0, now);
+          return (
+            <>
+              <div className={pinned ? 'grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-10 items-center' : 'space-y-6'}>
+                <ol className="relative space-y-5">
+                  {steps.map((s, i) => {
+                    const active = !pinned || i === now;
+                    const fill = pinned ? Math.min(1, Math.max(0, p * n - i)) : 1;
+                    return (
+                      <li key={s.name} className="relative pl-8">
+                        <span className={`absolute left-0 top-0 w-5 h-5 rounded-full grid place-items-center text-[10px] font-mono font-bold transition-colors duration-300 ${!pinned || i <= now ? 'bg-orange-500 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}`}>{i + 1}</span>
+                        {i < n - 1 && (
+                          <span aria-hidden="true" className="absolute left-[9px] top-5 -bottom-5 w-0.5 bg-zinc-300 dark:bg-zinc-700 overflow-hidden">
+                            <span className="absolute inset-x-0 top-0 bg-orange-500" style={{ height: `${fill * 100}%` }} />
+                          </span>
+                        )}
+                        <h3 className="font-bold text-base sm:text-lg text-zinc-900 dark:text-white leading-6">{s.name}</h3>
+                        <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${active ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                          <div className="overflow-hidden">
+                            <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed mt-1">{s.text}</p>
+                            {!pinned && <div className="mt-3"><Frame src={s.img} zoom={s.zoom} alt={`${s.name} screen`} /></div>}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+                {pinned && (
+                  <div className="ng-edge relative m-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+                    <FrameEdge />
+                    <div className="ng-shots relative overflow-hidden rounded-xl" style={{ aspectRatio: '4 / 3' }}>
+                      {steps.map((s, i) => (
+                        <img key={s.name} src={s.img} alt={i === cur ? `${s.name} screen` : ''} data-now={i === cur || undefined} style={s.zoom ? { transform: `scale(${s.zoom.s})`, transformOrigin: `${s.zoom.x}% ${s.zoom.y}%` } : undefined} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              {pinned && (
+                <div className="relative h-12 mt-8" aria-hidden="true">
+                  <div className="absolute left-0 right-0 bottom-2 border-b-2 border-dashed border-zinc-300 dark:border-zinc-700" />
+                  <div className="absolute bottom-1.5" style={{ left: `calc(${p} * (100% - 112px))` }}>
+                    <div style={{ transform: `scaleX(${dir})` }}><SpriteCanvas draw={catWith('goggles', true)} w={56} h={60} scale={2} /></div>
+                  </div>
+                </div>
+              )}
+            </>
+          );
+        }}
+      </Pin>
+    </section>
+  );
+};
+
+// ---------------------------------------------------------------- 02 Game design
+export const GameDesign = () => {
+  const d = ngData.game;
+  return (
+    <section id="ng-game" className={wrap}>
+      <div className="space-y-3 max-w-3xl">
+        <div className={kicker}><Chevron /><span>{d.kicker}</span></div>
+        <h2 className={h2c}>{d.title}</h2>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-5">
+        {d.beats.map(([t, x], i) => (
+          <Rise key={t} delay={i * 80}>
+            <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-1.5">
+              <span className="font-mono text-orange-600 dark:text-orange-400 font-bold text-sm">{`0${i + 1}`}</span>
+              <h3 className="font-bold text-lg text-zinc-900 dark:text-white">{t}</h3>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{x}</p>
+            </div>
+          </Rise>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {d.shots.map((s, i) => (
+          <figure key={s.src}>
+            <Curtain cat={i ? 'viking_helmet' : 'party_hat'} ms={2600}><Frame src={s.src} alt={s.alt} landscape={s.pad} zoom={s.pad ? null : { s: 1, x: 50, y: 50 }} /></Curtain>
+            <figcaption className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">{s.cap}</figcaption>
+          </figure>
+        ))}
       </div>
     </section>
   );
 };
 
-// ---------------------------------------------------------------- 1. Problem
-export const NgProblem = ({ dark }) => {
-  const d = ngData.problem;
-  const [ref, n] = useStaggerOn(d.rows.length, 220);
+// ---------------------------------------------------------------- 03 How it was built
+export const Built = () => {
+  const d = ngData.built;
   return (
-    <NgSection id="ng-problem" domain={d.domain} status={d.status} dark={dark}>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
-        <p className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">{d.text}</p>
-        <ul ref={ref} className={`${mono} text-sm sm:text-base border-2 border-zinc-900 dark:border-white rounded-xl divide-y-2 divide-zinc-900 dark:divide-white bg-white dark:bg-[#17171A]`}>
-          {d.rows.map(([name, status, kind], i) => (
-            <li key={name} className={`ng-line ${i < n ? 'ng-on' : ''} flex justify-between gap-4 px-4 py-3`}>
-              <span className="font-bold">{name}</span>
-              <span className={kind === 'bad' ? 'text-red-600' : 'text-amber-600'}>{status}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </NgSection>
+    <section id="ng-built" className={wrap}>
+      <Pin count={d.items.length} per={26} compact head={<StageHead num={d.kicker} title={d.title} />}>
+        {({ pinned, now }) => (
+          <>
+            <p className="text-sm font-bold text-zinc-500 dark:text-zinc-400">{d.sub}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+              {d.items.map(([t, x], i) => (
+                <Slide key={t} i={i} now={now} pinned={pinned} side={i % 2 ? 'r' : 'l'} className="border-t border-zinc-200 dark:border-zinc-800 pt-4">
+                  <span className="font-mono text-orange-600 dark:text-orange-400 font-bold text-sm">{`0${i + 1}`}</span>
+                  <h3 className="font-bold text-lg text-zinc-900 dark:text-white mt-1">{t}</h3>
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-1.5">{x}</p>
+                </Slide>
+              ))}
+            </div>
+          </>
+        )}
+      </Pin>
+    </section>
   );
 };
 
-// ---------------------------------------------------------------- 2. Flow (sticky: scroll changes the screen)
-export const NgFlow = ({ dark }) => {
-  const d = ngData.flow;
-  const track = useRef(null);
-  const [step, setStep] = useState(0);
-  useScrollProgress(track, (p) => setStep(Math.min(d.steps.length - 1, Math.floor(p * d.steps.length))), { span: 1 });
-  const s = d.steps[step];
+// ---------------------------------------------------------------- 04 Define to ship: one cat hops along a road; one stage panel changes at each stop
+export const Path = () => {
+  const d = ngData.path;
+  const n = d.stages.length;
   return (
-    <NgSection id="ng-flow" domain={d.domain} dark={dark}>
-      <div ref={track} style={{ height: `${d.steps.length * 70}vh` }}>
-        <div className="sticky top-24 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <ol className="md:col-span-5 space-y-4 order-2 md:order-1">
-            {d.steps.map((st, i) => (
-              <li key={st.title} className={`flex gap-4 transition-opacity duration-300 ${i === step ? 'opacity-100' : 'opacity-35'}`}>
-                <span className="ng-cap shrink-0" style={{ fontSize: '1rem', width: '2.4rem', height: '2.4rem', padding: 0, boxShadow: i === step ? '0 2px 0 currentColor' : '0 5px 0 currentColor', transform: i === step ? 'translateY(3px)' : 'none', transition: 'transform 140ms ease-out, box-shadow 140ms ease-out' }}>{i + 1}</span>
-                <div>
-                  <h3 className="font-bold text-lg leading-snug">{st.title}</h3>
-                  <p className="text-zinc-600 dark:text-zinc-400 text-sm sm:text-base">{st.text}</p>
+    <section id="ng-path" className={wrap}>
+      <Pin count={n} per={34} compact head={<StageHead num={d.kicker} title={d.title} />}>
+        {({ pinned, now, p, dir }) => {
+          const cur = Math.max(0, now);
+          const st = d.stages[cur];
+          const hop = pinned ? Math.round(-Math.abs(Math.sin(p * n * Math.PI * 0.98)) * 18) : 0;
+          return (
+            <>
+              <div className="relative">
+                {pinned && (
+                  <div className="relative h-32 mb-6" aria-hidden="true">
+                    <div className="absolute bottom-0" style={{ left: `calc(${p} * (100% - 112px))`, transform: `translateY(${hop}px)` }}>
+                      <div style={{ transform: `scaleX(${dir})` }}><SpriteCanvas draw={catWith(st.acc, true)} w={56} h={60} scale={2} /></div>
+                    </div>
+                  </div>
+                )}
+                <div className="relative grid grid-cols-3 sm:grid-cols-6 border-t-2 border-dashed border-zinc-300 dark:border-zinc-700 pt-3 gap-y-3">
+                  {d.stages.map((x, i) => (
+                    <div key={x.t} className="flex flex-col items-center gap-1.5 text-center">
+                      <span className={`-mt-[26px] w-6 h-6 rounded-full grid place-items-center text-[11px] font-mono font-bold transition-colors duration-300 ${i <= now || !pinned ? 'bg-orange-500 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}`}>{i + 1}</span>
+                      <span className={`text-xs sm:text-sm font-bold transition-colors ${i === now || !pinned ? 'text-zinc-900 dark:text-white' : 'text-zinc-400 dark:text-zinc-500'}`}>{x.t}</span>
+                    </div>
+                  ))}
                 </div>
-              </li>
-            ))}
-          </ol>
-          <div className={`md:col-span-7 order-1 md:order-2 ${frame}`}>
-            <CrtScreen src={s.img} alt={s.title} />
-          </div>
-        </div>
+              </div>
+              {pinned ? (
+                <div key={cur} className="ng-fade grid md:grid-cols-[minmax(0,1fr)_auto] gap-8 items-start mt-10">
+                  <div className="space-y-3 max-w-xl">
+                    <h3 className="text-2xl font-bold text-zinc-900 dark:text-white">{st.t}</h3>
+                    <p className={pc}>{st.goal}</p>
+                    <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed marker:text-orange-500">
+                      {st.points.map((x) => <li key={x}>{x}</li>)}
+                    </ul>
+                  </div>
+                  <div className="md:text-right"><span className={mono}>Output</span><p className="font-bold text-zinc-900 dark:text-white">{st.out}</p></div>
+                </div>
+              ) : (
+                <ol className="space-y-8">
+                  {d.stages.map((x) => (
+                    <li key={x.t} className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-2">
+                      <h3 className="font-bold text-lg text-zinc-900 dark:text-white">{x.t}</h3>
+                      <p className="text-sm text-zinc-600 dark:text-zinc-300">{x.goal}</p>
+                      <ul className="list-disc pl-5 space-y-1 text-sm text-zinc-600 dark:text-zinc-400 marker:text-orange-500">{x.points.map((y) => <li key={y}>{y}</li>)}</ul>
+                      <p className="text-xs text-zinc-500">Output: {x.out}</p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </>
+          );
+        }}
+      </Pin>
+
+      {SHOW_DECISIONS && (
+      <div className="space-y-8 pt-4">
+        <h3 className="font-bold text-2xl text-zinc-900 dark:text-white">Key decisions</h3>
+        {ngData.decisions.map((k, i) => (
+          <Rise key={k.title} delay={i * 60}>
+            <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-6 items-center">
+              <img src={k.img} alt={k.alt} loading="lazy" className="w-full h-auto rounded-xl border border-zinc-200 dark:border-zinc-800" />
+              <div className="space-y-3">
+                <span className="font-mono text-orange-600 dark:text-orange-400 font-bold text-sm">{`0${i + 1}`}</span>
+                <h4 className="font-bold text-lg text-zinc-900 dark:text-white">{k.title}</h4>
+                <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">{k.decision}</p>
+                <div className="space-y-1 pt-1"><span className={label}>Why</span><p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">{k.why}</p></div>
+                <div className="space-y-1"><span className={label}>Trade-off</span><p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">{k.trade}</p></div>
+              </div>
+            </div>
+          </Rise>
+        ))}
       </div>
-    </NgSection>
+      )}
+    </section>
   );
 };
 
-// ---------------------------------------------------------------- 3. Game
-export const NgGame = ({ dark }) => {
-  const d = ngData.game;
-  const [ref, n] = useStaggerOn(d.bosses.length, 150);
-  return (
-    <NgSection id="ng-game" domain={d.domain} dark={dark}>
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
-        <div className="md:col-span-7 space-y-6">
-          <p className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">{d.text}</p>
-          <div className={frame}><CrtScreen src="/namegenius/d12-lab.webp" alt="The testing lab with the boss roster" /></div>
-        </div>
-        <div className="md:col-span-5 space-y-6">
-          <div className="flex items-center gap-5 rounded-xl border-2 border-zinc-900 dark:border-white bg-zinc-900 p-4">
-            <SpriteCanvas draw={drawMantis} w={48} h={44} scale={3} />
-            <div className={`${mono} text-xs text-zinc-300 uppercase tracking-widest`}>Mantis Sniper<br /><span className="text-zinc-500">drawn in code, 4-frame loop</span></div>
-          </div>
-          <ul ref={ref} className={`${mono} text-xs sm:text-sm space-y-2`}>
-            {d.bosses.map(([name, hp], i) => (
-              <li key={name} className={`ng-line ${i < n ? 'ng-on' : ''}`}>
-                <div className="flex justify-between"><span>{`0${i + 1} ${name}`}</span><span className="text-zinc-500">{hp} HP</span></div>
-                <div className="h-1.5 bg-zinc-200 dark:bg-zinc-800 mt-1"><div className="h-full bg-orange-500" style={{ width: `${(hp / 300) * 100}%` }} /></div>
-              </li>
-            ))}
-          </ul>
-          <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">{d.lesson}</p>
-        </div>
-      </div>
-    </NgSection>
-  );
-};
+// ---------------------------------------------------------------- 05 Tools: icon and name; on hover a faint random ASCII field for one second
+const ICONS = { canvas: PaintBrush, audio: Waveform, fx: Sparkle };
+const CH = ' .:-=+*#%@/|<>';
 
-// ---------------------------------------------------------------- 4. Build (terminal starts when the cat's bolt lands)
-export const NgBuild = ({ dark, go }) => {
-  const d = ngData.build;
+const Tile = ({ it }) => {
+  const [txt, setTxt] = useState('');
   const reduced = usePrefersReducedMotion();
-  const [n, setN] = useState(reduced ? d.log.length : 0);
-  useEffect(() => {
-    if (!go || reduced) return undefined;
-    const t = setInterval(() => setN((v) => { if (v + 1 >= d.log.length) clearInterval(t); return v + 1; }), 170);
-    return () => clearInterval(t);
-  }, [go, reduced, d.log.length]);
-  const thumbs = d.log.filter((l) => l[3]);
+  const iv = useRef(0);
+  const to = useRef(0);
+  const stop = () => { clearInterval(iv.current); clearTimeout(to.current); setTxt(''); };
+  const start = () => {
+    if (reduced) return;
+    stop();
+    const gen = () => Array.from({ length: 4 }, () => Array.from({ length: 44 }, () => CH[(Math.random() * CH.length) | 0]).join('')).join('\n');
+    setTxt(gen());
+    iv.current = setInterval(() => setTxt(gen()), 80);
+    to.current = setTimeout(stop, 1000);
+  };
+  useEffect(() => () => { clearInterval(iv.current); clearTimeout(to.current); }, []);
+  const Icon = ICONS[it.icon];
   return (
-    <NgSection id="ng-build" domain={d.domain} dark={dark} dither={false}>
-      <div className="rounded-xl bg-zinc-900 text-zinc-100 p-5 sm:p-7 ng-term">
-        <p className="text-zinc-500 mb-3">$ git log --since=2026-09-08 --reverse</p>
-        {d.log.map(([date, msg, kind], i) => (
-          <p key={date + msg} className={`ng-line ${i < n ? 'ng-on' : ''} flex gap-4 ${i === n - 1 && n < d.log.length ? 'ng-cur' : ''}`}>
-            <span className="text-orange-400 shrink-0">{date}</span>
-            <span className="text-zinc-500 shrink-0 w-14 hidden sm:inline">{kind}</span>
-            <span>{msg}</span>
-          </p>
-        ))}
-        <p className={`ng-line ${n >= d.log.length ? 'ng-on' : ''} mt-3 text-zinc-500`}>tools: {d.tools}</p>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mt-8">
-        {thumbs.map(([date, msg, , img], i) => (
-          <figure key={img} className="space-y-2">
-            <div className={frame}><img src={img} alt={msg} loading="lazy" className="block w-full h-auto" /></div>
-            <figcaption className={`${mono} text-xs text-zinc-500`}>{`Look ${i + 1} · ${date}`}</figcaption>
-          </figure>
-        ))}
-      </div>
-    </NgSection>
-  );
-};
-
-// ---------------------------------------------------------------- 5. Learned
-export const NgLearned = ({ dark }) => {
-  const d = ngData.learned;
-  const [ref, n] = useStaggerOn(d.points.length, 260);
-  return (
-    <NgSection id="ng-learned" domain={d.domain} dark={dark}>
-      <ol ref={ref} className="space-y-6 max-w-3xl">
-        {d.points.map((p, i) => (
-          <li key={p} className={`ng-line ${i < n ? 'ng-on' : ''} flex gap-5 text-xl sm:text-2xl font-semibold leading-snug`}>
-            <span className={`${mono} text-orange-600 dark:text-orange-400`}>{`0${i + 1}`}</span>{p}
-          </li>
-        ))}
-      </ol>
-    </NgSection>
-  );
-};
-
-// ---------------------------------------------------------------- 6. End
-export const NgEnd = ({ onBack, dark }) => (
-  <section id="ng-end" className="relative py-24 sm:py-32 border-t border-zinc-200 dark:border-zinc-800">
-    <div className="flex flex-wrap gap-4">
-      <a href={ngData.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-orange-600 text-white font-semibold hover:bg-orange-500 transition-colors">
-        Open the live app <ArrowUpRight weight="bold" />
-      </a>
-      <button type="button" onClick={onBack} className="px-6 py-3.5 rounded-full border-2 border-zinc-900 dark:border-white font-semibold hover:bg-zinc-900 hover:text-white dark:hover:bg-white dark:hover:text-zinc-900 transition-colors">
-        Back to work
-      </button>
+    <div className="relative overflow-hidden flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3.5 transition-colors hover:border-orange-500/60 focus-visible:border-orange-500/60 outline-none" tabIndex={0} onMouseEnter={start} onMouseLeave={stop} onFocus={start} onBlur={stop}>
+      {txt && <pre aria-hidden="true" className="absolute inset-0 m-0 p-3 font-mono text-[10px] leading-[12px] text-zinc-500/30 dark:text-zinc-400/25 pointer-events-none overflow-hidden whitespace-pre">{txt}</pre>}
+      <span className="relative w-7 h-7 grid place-items-center shrink-0">
+        {Icon ? <Icon size={26} weight="duotone" className="text-orange-600 dark:text-orange-400" />
+          : it.logo ? <img src={it.logo} alt="" className="h-6 w-auto max-w-[28px] object-contain" />
+          : <span className="font-black text-sm text-zinc-900 dark:text-white">{(it.wordmark || it.name)[0]}</span>}
+      </span>
+      <span className="relative font-bold text-sm text-zinc-900 dark:text-white">{it.name}</span>
     </div>
-  </section>
-);
+  );
+};
+
+export const Tools = () => {
+  const d = ngData.tools;
+  return (
+    <section id="ng-tools" className={wrap}>
+      <div className="space-y-3 max-w-3xl">
+        <div className={kicker}><Chevron /><span>{d.kicker}</span></div>
+        <h2 className={h2c}>{d.title}</h2>
+      </div>
+      {d.groups.map((g) => (
+        <div key={g.label} className="space-y-3">
+          <span className={mono}>{g.label}</span>
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-3xl">{g.summary}</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {g.items.map((it, i) => <Rise key={it.name} delay={i * 50}><Tile it={it} /></Rise>)}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+};
+
+// ---------------------------------------------------------------- 06 Reflection: plain columns, pen headings, no containers
+export const Learned = ({ onBack }) => {
+  const d = ngData.learned;
+  return (
+    <section id="ng-learned" className={wrap}>
+      <div className="space-y-3 max-w-3xl">
+        <div className={kicker}><Chevron /><span>{d.kicker}</span></div>
+        <h2 className={h2c}>{d.title}</h2>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-10">
+        {d.points.map((p, i) => (
+          <Rise key={p.t} delay={i * 60}>
+            <div className="space-y-2.5">
+              <h3 className="flex items-center gap-2.5 font-bold text-lg text-zinc-900 dark:text-white"><Chevron />{p.t}</h3>
+              <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 leading-relaxed">{p.x}</p>
+            </div>
+          </Rise>
+        ))}
+      </div>
+      <div className="space-y-6 pt-4">
+        <h3 className="font-bold text-base text-zinc-900 dark:text-white">Honest limits</h3>
+        <div className="grid sm:grid-cols-2 gap-x-10 gap-y-6">
+          {d.limits.map((l, i) => (
+            <Rise key={l.t} delay={i * 60}>
+              <div className="space-y-1.5">
+                <h4 className="flex items-center gap-2 font-bold text-sm text-zinc-900 dark:text-white"><Chevron />{l.t}</h4>
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">{l.x}</p>
+              </div>
+            </Rise>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-3 pt-[100px]">
+        <a href={ngData.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm transition-colors">Open the live app <ArrowUpRight weight="bold" /></a>
+        <button type="button" onClick={onBack} className="px-6 py-3 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-bold text-sm hover:bg-zinc-700 dark:hover:bg-zinc-200 transition-colors">Back to work</button>
+      </div>
+    </section>
+  );
+};
