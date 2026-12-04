@@ -27,9 +27,10 @@ export const SpriteCanvas = ({ draw, w, h, scale = 2, still = false, className =
 
 // Stable draw functions (SpriteCanvas re-runs its effect when `draw` changes).
 const catDraws = {};
+// The sprite spans x -12 to 38 and y -16 to 26 around its origin (tail, hats, head), so the origin sits at x 14 to keep the tail inside a 56 px canvas.
 export const catWith = (accessory, run = false) => {
   const k = accessory + (run ? ':run' : '');
-  if (!catDraws[k]) catDraws[k] = (g, f) => renderCatSprite(g, 6, 20, true, 0, run ? f : 0, false, accessory, 0);
+  if (!catDraws[k]) catDraws[k] = (g, f) => renderCatSprite(g, 14, 20, true, 0, run ? f : 0, false, accessory, 0);
   return catDraws[k];
 };
 export const drawMantis = (g, frame) => renderMantisSniper(g, { x: 4, y: 4, w: 36, h: 32, frame, actionState: 'walk' });

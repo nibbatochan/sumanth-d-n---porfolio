@@ -9,7 +9,7 @@ import {
 import { designerProfile } from '../data/portfolioData';
 import { playSound } from '../utils/sound';
 import { AscendLogo } from './AscendLogo';
-export const Footer = ({ soundEnabled, onOpenContact, className = "", paused = false, fadeFrom = "from-white", onAscend }) => {
+export const Footer = ({ soundEnabled, onOpenContact, className = "", paused = false, fadeFrom = "from-white", onAscend, solidLinks = false }) => {
   const [bengaluruTime, setBengaluruTime] = useState('');
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
@@ -140,7 +140,7 @@ export const Footer = ({ soundEnabled, onOpenContact, className = "", paused = f
       const dark = document.documentElement.classList.contains('dark');
       ctx.clearRect(0, 0, width, height);
       if (dark) {
-        ctx.fillStyle = '#09090B';
+        ctx.fillStyle = '#151517';
         ctx.fillRect(0, 0, width, height);
       }
 
@@ -247,8 +247,8 @@ export const Footer = ({ soundEnabled, onOpenContact, className = "", paused = f
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
-      {/* Top Gradient Fade to guarantee seamless transition from #09090B */}
-      <div className={`absolute top-0 left-0 right-0 h-32 sm:h-40 bg-gradient-to-b ${fadeFrom} dark:from-[#09090B] to-transparent z-5 pointer-events-none`} />
+      {/* Top Gradient Fade to guarantee seamless transition from #151517 */}
+      <div className={`absolute top-0 left-0 right-0 h-32 sm:h-40 bg-gradient-to-b ${fadeFrom} dark:from-[#151517] to-transparent z-5 pointer-events-none`} />
 
       {/* Bottom Footer Bar - Fully Responsive Clean Stacking on Mobile */}
       <div className="relative z-20 max-w-6xl mx-auto w-full py-8 sm:py-12 px-4 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 text-xs text-zinc-700 dark:text-zinc-300">
@@ -266,12 +266,12 @@ export const Footer = ({ soundEnabled, onOpenContact, className = "", paused = f
         </div>
 
         {/* Social Links - Clean wrap without clipping */}
-        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 font-semibold text-xs sm:text-sm">
+        <div className={`flex flex-wrap items-center justify-center gap-4 sm:gap-5 font-semibold text-xs sm:text-sm ${solidLinks ? 'bg-zinc-950 px-5 py-2.5 rounded-full shadow-lg' : ''}`}>
           <a 
             href={designerProfile.socials.behance} 
             target="_blank" 
             rel="noreferrer"
-            className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors flex items-center gap-1 text-zinc-800 dark:text-zinc-200"
+            className={`hover:text-orange-600 dark:hover:text-orange-400 transition-colors flex items-center gap-1 ${solidLinks ? 'text-zinc-100' : 'text-zinc-800 dark:text-zinc-200'}`}
           >
             <span>Behance</span>
           </a>
@@ -279,14 +279,14 @@ export const Footer = ({ soundEnabled, onOpenContact, className = "", paused = f
             href={designerProfile.socials.linkedin} 
             target="_blank" 
             rel="noreferrer"
-            className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors flex items-center gap-1 text-zinc-800 dark:text-zinc-200"
+            className={`hover:text-orange-600 dark:hover:text-orange-400 transition-colors flex items-center gap-1 ${solidLinks ? 'text-zinc-100' : 'text-zinc-800 dark:text-zinc-200'}`}
           >
             <LinkedinLogo size={15} weight="bold" />
             <span>LinkedIn</span>
           </a>
           <a 
             href={`mailto:${designerProfile.email}`}
-            className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors flex items-center gap-1 text-zinc-800 dark:text-zinc-200 max-w-[200px] sm:max-w-none truncate"
+            className={`hover:text-orange-600 dark:hover:text-orange-400 transition-colors flex items-center gap-1 ${solidLinks ? 'text-zinc-100' : 'text-zinc-800 dark:text-zinc-200'} max-w-[200px] sm:max-w-none truncate`}
             title={designerProfile.email}
           >
             <EnvelopeSimple size={15} weight="bold" className="shrink-0" />

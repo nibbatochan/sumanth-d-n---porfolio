@@ -6,23 +6,34 @@ import { splitWords, animateHeaderLoad } from '../utils/motion';
 import { setLenis, getLenis } from './nobroker-new/lenisStore';
 import { Footer } from './Footer';
 import { ngData } from '../data/namegeniusData';
-import { AsciiBg, OverviewBody, Product, GameDesign, Built, Path, Tools, Learned } from './namegenius/sections';
+import { AsciiField } from './namegenius/AsciiField';
+import { SpriteCanvas, catWith } from './namegenius/motion';
+import { usePrefersReducedMotion } from '../utils/aboutMotion';
+import { attachScrollSpeed } from './namegenius/scrollSpeed';
+import { OverviewBody, Preloader, PRELOAD_MS, Product, GameDesign, Path, Tools, Learned } from './namegenius/sections';
 import './namegenius/namegenius.css';
 
-const Header = () => {
+const Header = ({ lead = 0 }) => {
   const ref = useRef(null);
   const h = ngData.hero;
+  const reduced = usePrefersReducedMotion();
   useEffect(() => {
-    const anim = animateHeaderLoad(ref.current);
-    return () => { if (anim && anim.kill) anim.kill(); };
-  }, []);
+    let anim = null;
+    // Under the preloader, the header entrance waits until the screen starts to lift.
+    const t = setTimeout(() => { anim = animateHeaderLoad(ref.current); }, lead);
+    return () => { clearTimeout(t); if (anim && anim.kill) anim.kill(); };
+  }, [lead]);
   return (
-    <header ref={ref} id="ng-header" className="pt-8 pb-6 border-b border-zinc-200 dark:border-zinc-800 space-y-6">
+    <header ref={ref} id="ng-header" className="relative isolate pt-8 pb-0 border-b border-zinc-200 dark:border-zinc-800 space-y-6">
+      {/* faint ASCII field on the right of the hero; it fades to nothing toward the text */}
+      <div aria-hidden="true" className="hidden md:block absolute -z-10 top-0 right-[-40px] w-[58%] h-[78%] pointer-events-none text-zinc-500 dark:text-zinc-400" style={{ opacity: 0.22, WebkitMaskImage: 'radial-gradient(ellipse at 80% 40%, #000 20%, transparent 70%)', maskImage: 'radial-gradient(ellipse at 80% 40%, #000 20%, transparent 70%)' }}>
+        <AsciiField cell={14} reduced={reduced} />
+      </div>
       <div className="header-kicker flex flex-wrap items-center gap-2 will-change-transform">
         <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-orange-600 dark:text-orange-400 font-bold">
           <CaretRight size={14} weight="bold" /><span>{h.kicker}</span>
         </div>
-        <span className="text-zinc-300 dark:text-zinc-700 font-mono">/</span>
+        <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700 font-mono">/</span>
         <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">{h.sub}</span>
       </div>
       <div className="max-w-4xl space-y-4 pt-2">
@@ -30,12 +41,17 @@ const Header = () => {
           <img src="/namegenius/logos/ng-logo-white.png" alt="NameGenius logo" className="hidden dark:block h-9 sm:h-11 w-auto" />
           <img src="/namegenius/logos/ng-logo-black.png" alt="NameGenius logo" className="block dark:hidden h-9 sm:h-11 w-auto" />
         </div>
-        <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.25]">
+        <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.12]">
           <span className="block text-zinc-900 dark:text-white mb-1 pb-0.5">{splitWords(h.line1, 'header-title-word text-zinc-900 dark:text-white')}</span>
           <span className="block text-orange-600 dark:text-orange-500 pb-1">{splitWords(h.line2, 'header-title-word text-orange-600 dark:text-orange-500')}</span>
         </h1>
+        <div className="relative">
+          <div aria-hidden="true" className="hidden md:block absolute right-6 -top-[118px] pointer-events-none">
+            <SpriteCanvas draw={catWith('sunglasses', false)} w={56} h={60} scale={2} />
+          </div>
+        </div>
         <p className="header-desc text-base sm:text-lg md:text-xl text-zinc-600 dark:text-zinc-300 leading-relaxed will-change-transform">{h.line}</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 py-5 border-t border-zinc-200 dark:border-zinc-800">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-5 border-t border-zinc-200 dark:border-zinc-800">
           {h.meta.map(([k, v, s]) => (
             <div key={k} className="header-meta-col flex flex-col space-y-1 will-change-transform">
               <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold">{k}</span>
@@ -43,6 +59,10 @@ const Header = () => {
               {s && <span className="text-xs text-zinc-500 dark:text-zinc-400 leading-snug">{s}</span>}
             </div>
           ))}
+          <div className="header-meta-col col-span-2 sm:col-span-1 flex flex-col space-y-1 will-change-transform">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold">Visit live site</span>
+            <a href={ngData.liveUrl} target="_blank" rel="noopener noreferrer" className="ng-cta self-start whitespace-nowrap">Open the live app <ArrowSquareOut size={13} weight="bold" /></a>
+          </div>
         </div>
       </div>
     </header>
@@ -53,7 +73,17 @@ export const NameGeniusCasePage = ({ onBack, soundEnabled, onOpenContact, isDark
   const root = useRef(null);
   const [active, setActive] = useState('ng-header');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [loading, setLoading] = useState(!reducedMotion);
+  const lead = reducedMotion ? 0 : PRELOAD_MS;
   const toc = ngData.toc;
+
+  // Fast scrolling speeds the time-based entrances up (see namegenius/scrollSpeed.js).
+  useEffect(() => {
+    const box = root.current?.closest('.overflow-y-auto');
+    if (!box) return undefined;
+    return attachScrollSpeed(box);
+  }, []);
 
   useEffect(() => {
     const wrapper = root.current?.closest('.overflow-y-auto');
@@ -94,9 +124,10 @@ export const NameGeniusCasePage = ({ onBack, soundEnabled, onOpenContact, isDark
   };
 
   return (
-    <div ref={root} className="min-h-screen bg-[#FAF9F6] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 selection:bg-orange-500 selection:text-white antialiased relative font-sans transition-colors duration-300">
+    <div ref={root} className="min-h-screen bg-[#FAF7F2] dark:bg-[#151517] text-zinc-900 dark:text-zinc-100 selection:bg-orange-500 selection:text-white antialiased relative font-sans transition-colors duration-300">
+      {loading && <Preloader onDone={() => setLoading(false)} />}
       <div className="h-[58px] sm:h-[66px]" aria-hidden="true" />
-      <nav className="fixed top-0 inset-x-0 z-50 bg-[#FAF9F6]/90 dark:bg-[#09090B]/90 backdrop-blur-xl border-b border-zinc-200/90 dark:border-zinc-800 px-3 sm:px-6 xl:px-0 py-2.5 sm:py-3">
+      <nav className="fixed top-0 inset-x-0 z-50 bg-[#FAF7F2]/90 dark:bg-[#151517]/90 backdrop-blur-xl border-b border-zinc-200/90 dark:border-zinc-800 px-3 sm:px-6 xl:px-0 py-2.5 sm:py-3">
         <div className="max-w-[1240px] w-full mx-auto flex items-center justify-between gap-2 sm:gap-4">
           <button onClick={() => { playSound('pop', soundEnabled); onBack ? onBack() : (window.location.hash = ''); }} title="Back to Portfolio" className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-bold text-zinc-900 dark:text-white border border-zinc-200 dark:border-zinc-700 transition-all hover:scale-105 active:scale-95 shrink-0">
             <ArrowLeft size={14} weight="bold" /><span className="hidden sm:inline">Back to Portfolio</span><span className="sm:hidden">Back</span>
@@ -117,7 +148,7 @@ export const NameGeniusCasePage = ({ onBack, soundEnabled, onOpenContact, isDark
           </div>
         </div>
         {mobileOpen && (
-          <div className="xl:hidden mt-2.5 max-w-[1240px] mx-auto bg-white/95 dark:bg-[#121216]/95 backdrop-blur-2xl border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3 shadow-2xl space-y-1">
+          <div className="xl:hidden mt-2.5 max-w-[1240px] mx-auto bg-white/95 dark:bg-[#1D1D20]/95 backdrop-blur-2xl border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3 shadow-2xl space-y-1">
             {toc.map((n) => (
               <button key={n.id} onClick={() => go(n.id)} className={`w-full px-3 py-2.5 rounded-xl text-left text-xs font-medium flex items-center gap-2.5 ${active === n.id ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold' : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-500">{n.kicker}</span>{n.label}
@@ -127,7 +158,6 @@ export const NameGeniusCasePage = ({ onBack, soundEnabled, onOpenContact, isDark
         )}
       </nav>
 
-      <div className="fixed inset-y-0 right-0 w-[46vw] overflow-hidden pointer-events-none z-0 hidden lg:block" aria-hidden="true"><AsciiBg /></div>
       <div className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 xl:px-0 relative z-20 pt-4">
         <div className="xl:grid xl:grid-cols-[240px_1fr] xl:gap-10 relative">
           <aside className="hidden xl:block h-full">
@@ -150,18 +180,17 @@ export const NameGeniusCasePage = ({ onBack, soundEnabled, onOpenContact, isDark
             </div>
           </aside>
           <main className="max-w-4xl w-full relative z-20">
-            <Header />
-            <OverviewBody />
+            <Header lead={lead} />
+            <OverviewBody lead={lead} />
             <Product />
             <GameDesign />
-            <Built />
             <Path />
             <Tools />
             <Learned onBack={onBack} />
           </main>
         </div>
       </div>
-      <Footer fadeFrom="from-[#FAF9F6]" soundEnabled={soundEnabled} onOpenContact={onOpenContact} className="-mt-[270px] sm:-mt-[370px] md:-mt-[430px]" />
+      <Footer fadeFrom="from-[#FAF7F2]" solidLinks soundEnabled={soundEnabled} onOpenContact={onOpenContact} className="-mt-[168px] sm:-mt-[176px]" />
     </div>
   );
 };
