@@ -20,7 +20,7 @@ export const GridPreloader = ({ onDone }) => {
     return () => { clearInterval(iv); clearTimeout(t1); clearTimeout(t2); };
   }, [onDone]);
   return (
-    <div className="cs-pre bg-[#FAF7F2] dark:bg-[#151517]" data-lift={lift || undefined} role="status" aria-label="Loading Composi">
+    <div className="cs-pre bg-[#FAF7F2] dark:bg-[#0C0C0E]" data-lift={lift || undefined} role="status" aria-label="Loading Composi">
       <div className="flex gap-1">
         {Array.from({ length: 16 }, (_, i) => (
           <span key={i} className="cs-cell" data-on={i < step || undefined} data-head={i === step || undefined}>{GLYPHS[Math.min(GLYPHS.length - 1, Math.floor((i / 15) * (GLYPHS.length - 1)))]}</span>
@@ -82,7 +82,7 @@ export const StoryHero = ({ go }) => {
       <div className="cs-expand sticky top-0 overflow-hidden bg-[#09090a] text-white" style={{ height: 'calc(100vh / 0.85)', backgroundImage: 'radial-gradient(70% 55% at 50% 105%, rgba(198,241,53,0.13), transparent 70%), radial-gradient(50% 40% at 50% -10%, rgba(255,255,255,0.05), transparent 70%)' }} data-go={go || undefined}>
         <AsciiBg reduced={reduced} />
         <WireKeys t={reduced ? 1 : (go ? 1 : 0.35) * (1 - clamp((p - 0.72) / 0.28))} reduced={reduced} />
-        <div className="absolute inset-x-0 top-0 pt-[120px] sm:pt-[150px] flex flex-col items-center text-center px-6" style={{ transform: `translateY(${-e * 16}vh)`, opacity: reduced ? 1 : 1 - clamp((p - 0.45) / 0.35) }}>
+        <div className="absolute inset-x-0 top-0 pt-[150px] sm:pt-[195px] flex flex-col items-center text-center px-6" style={{ transform: `translateY(${-e * 16}vh)`, opacity: reduced ? 1 : 1 - clamp((p - 0.45) / 0.35) }}>
           <div className="cs-rise font-mono text-[11px] uppercase tracking-[0.25em] text-white/50" style={{ '--d': '450ms' }}><span className="text-[#c6f135]">&rsaquo; {h.kicker}</span><span className="mx-3 text-white/20">/</span><span>{h.sub}</span></div>
           <h1 className="cs-rise font-display tracking-tight leading-[0.9] mt-5" style={{ '--d': '550ms', fontSize: 'clamp(3.5rem, 9vw, 7.5rem)', fontWeight: 300 }}>{h.title}</h1>
           <p className="font-serif text-2xl sm:text-4xl leading-[1.2] max-w-3xl mt-6 min-h-[6rem] sm:min-h-[8.25rem] text-zinc-200" aria-label={h.sentence}><span aria-hidden="true">{parts.map((q, i) => (marks.includes(q) ? <span key={i} className="text-[#c6f135]">{q}</span> : <React.Fragment key={i}>{q}</React.Fragment>))}</span></p>
@@ -96,7 +96,7 @@ export const StoryHero = ({ go }) => {
             <ComposiNode rows={HERO_ROWS} step={step} />
           </div>
         </div>
-        <div className="absolute inset-x-0 flex justify-center font-mono text-[10px] uppercase tracking-[0.25em] text-white/35" style={{ bottom: '31vh', opacity: 1 - clamp(p / 0.15) }}>Scroll</div>
+        <div className="absolute inset-x-0 flex justify-center font-mono text-[10px] uppercase tracking-[0.25em] text-white/35" style={{ bottom: '36vh', opacity: 1 - clamp(p / 0.15) }}>Scroll</div>
       </div>
     </header>
   );

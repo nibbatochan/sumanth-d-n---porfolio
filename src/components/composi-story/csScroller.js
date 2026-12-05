@@ -19,6 +19,9 @@ const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2
 const getActiveLenis = () => getLenis() || (typeof window !== 'undefined' ? window.lenis : null);
 
 let externalLockUntil = 0;
+let fastUntil = 0;
+// True for a moment after a hard flick. Sections use it to shorten their own staged loads.
+export const isFastScroll = () => performance.now() < fastUntil;
 // A section can ask the controller to hold the page still, for example while a group of instruments is loading.
 export const lockScroll = (ms) => {
   externalLockUntil = Math.max(externalLockUntil, performance.now() + ms);
@@ -164,6 +167,7 @@ export const useCompositionScroller = (rootRef) => {
     let acc = 0;
     let lastWheel = 0;
     let awaySent = false;
+    let hardStart = -1e9;
 
     const locked = () => gliding || performance.now() < lockUntil || performance.now() < externalLockUntil;
 
@@ -178,13 +182,13 @@ export const useCompositionScroller = (rootRef) => {
       window.dispatchEvent(new Event('cs-settled'));
     };
 
-    const glide = (y) => {
+    const glide = (y, fast = false) => {
       cancel?.();
       gliding = true;
       awaySent = true;
       window.dispatchEvent(new Event('cs-unsettled'));
       const dist = Math.abs(y - box.scrollTop);
-      const ms = Math.round(Math.min(900, Math.max(480, 360 + Math.sqrt(dist) * 14)));
+      const ms = fast ? 300 : Math.round(Math.min(900, Math.max(480, 360 + Math.sqrt(dist) * 14)));
       cancel = glideScrollTo(
         box,
         y,
@@ -267,9 +271,12 @@ export const useCompositionScroller = (rootRef) => {
       if (e.cancelable) e.preventDefault();
       e.stopPropagation();
       if (Math.abs(acc) < WHEEL_THRESHOLD) return;
+      const hard = Math.abs(acc) >= 150 || now - hardStart < 260;
+      if (hard) fastUntil = now + 1200;
+      hardStart = now;
       acc = 0;
       dir = d;
-      glide(t.y);
+      glide(t.y, hard);
     };
 
     api = {

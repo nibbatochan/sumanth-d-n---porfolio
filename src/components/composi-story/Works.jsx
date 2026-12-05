@@ -947,50 +947,118 @@ const WAVE_BARS = [
   62, 88, 72, 40, 76, 90, 54, 32, 64, 84, 58, 36, 50, 72, 46, 28,
 ];
 
-const VisualExportWav = ({ animate }) => {
-  const [drawn, setDrawn] = useState(animate ? 0 : WAVE_BARS.length);
+const DOT_COLS = 64;
+const DOT_ROWS = 11;
+const DOT_RENDER_MS = 2400;
+
+// A dotted waveform. A lime head sweeps left to right and lifts each column of dots into the wave. When it finishes, the wave keeps a slow ripple.
+const DotWave = ({ animate, onReady }) => {
+  const cv = useRef(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   useEffect(() => {
-    if (!animate) {
-      setDrawn(WAVE_BARS.length);
-      return undefined;
-    }
-    setDrawn(0);
-    const iv = setInterval(() => {
-      setDrawn((n) => {
-        if (n >= WAVE_BARS.length) {
-          clearInterval(iv);
-          return n;
+    const c = cv.current;
+    if (!c) return undefined;
+    const g = c.getContext('2d');
+    if (!g) return undefined;
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    let w = 0;
+    let h = 0;
+    let t0 = 0;
+    let doneSent = false;
+    const still = !animate || reduced;
+
+    const shape = (col) => {
+      const x = (col / (DOT_COLS - 1)) * (WAVE_BARS.length - 1);
+      const a = Math.floor(x);
+      const b = Math.min(WAVE_BARS.length - 1, a + 1);
+      return (WAVE_BARS[a] + (WAVE_BARS[b] - WAVE_BARS[a]) * (x - a)) / 100;
+    };
+
+    const size = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = c.clientWidth;
+      h = c.clientHeight;
+      c.width = w * dpr;
+      c.height = h * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const draw = (now) => {
+      if (!t0) t0 = now;
+      const prog = still ? 1 : Math.min(1, (now - t0) / DOT_RENDER_MS);
+      const clock = (now - t0) / 1000;
+      g.clearRect(0, 0, w, h);
+      const padX = 8;
+      const stepX = (w - padX * 2) / (DOT_COLS - 1);
+      const stepY = Math.min(stepX * 1.15, (h - 8) / (DOT_ROWS - 1));
+      const mid = (DOT_ROWS - 1) / 2;
+      const r = Math.max(1.4, Math.min(stepX, stepY) * 0.2);
+      const headCol = prog * (DOT_COLS - 1);
+      for (let col = 0; col < DOT_COLS; col += 1) {
+        const x = padX + col * stepX;
+        const reached = col <= headCol;
+        const ripple = prog >= 1 && !still ? 0.9 + 0.1 * Math.sin(col * 0.45 - clock * 2.6) : 1;
+        // A column lifts smoothly as the head passes it.
+        const lift = reached ? Math.min(1, (headCol - col) / 5 + 0.15) : 0;
+        const amp = shape(col) * ripple * lift * mid;
+        const isHead = prog < 1 && Math.abs(col - headCol) < 1.2;
+        for (let row = 0; row < DOT_ROWS; row += 1) {
+          const d = Math.abs(row - mid);
+          const on = d <= amp + 0.35;
+          const y = h / 2 + (row - mid) * stepY;
+          if (on) {
+            const edge = Math.max(0, 1 - d / (mid + 0.5));
+            g.fillStyle = isHead ? '#c6f135' : `rgba(250,247,242,${(0.45 + 0.5 * edge).toFixed(3)})`;
+            g.beginPath();
+            g.arc(x, y, r * (isHead ? 1.25 : 1), 0, Math.PI * 2);
+            g.fill();
+          } else if (d < 0.5) {
+            g.fillStyle = 'rgba(250,247,242,0.16)';
+            g.beginPath();
+            g.arc(x, y, r * 0.8, 0, Math.PI * 2);
+            g.fill();
+          } else if (!reached) {
+            g.fillStyle = 'rgba(250,247,242,0.05)';
+            g.beginPath();
+            g.arc(x, y, r * 0.6, 0, Math.PI * 2);
+            g.fill();
+          }
         }
-        return n + 1;
-      });
-    }, 56);
-    return () => clearInterval(iv);
+      }
+      if (prog >= 1 && !doneSent) {
+        doneSent = true;
+        onReadyRef.current?.();
+      }
+      if (!still || !doneSent) raf = requestAnimationFrame(draw);
+    };
+
+    size();
+    const ro = new ResizeObserver(() => { size(); if (still) draw(performance.now()); });
+    ro.observe(c);
+    raf = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, [animate]);
 
-  const ready = drawn >= WAVE_BARS.length;
+  return <canvas ref={cv} className="block w-full h-28 sm:h-36" aria-hidden="true" />;
+};
+
+const VisualExportWav = ({ animate }) => {
+  const [ready, setReady] = useState(!animate);
+
+  useEffect(() => {
+    setReady(!animate);
+  }, [animate]);
 
   return (
     <div className="w-full max-w-[780px] mx-auto flex flex-col items-center gap-5">
-      <div className="w-full flex items-center justify-center gap-1.5 sm:gap-2 h-28 sm:h-36 px-2" aria-hidden="true">
-        {WAVE_BARS.map((h, i) => {
-          const on = i < drawn;
-          const isHead = !ready && i === drawn - 1;
-          return (
-            <span
-              key={i}
-              className={cn(
-                'flex-1 max-w-[10px] rounded-full transition-[transform,opacity,background-color] duration-200 ease-out origin-center',
-                isHead ? 'bg-[#c6f135]' : 'bg-white/85'
-              )}
-              style={{
-                height: `${h}%`,
-                transform: `scaleY(${on ? 1 : 0.12})`,
-                opacity: on ? 0.92 : 0.16,
-              }}
-            />
-          );
-        })}
+      <div className="w-full px-2">
+        <DotWave animate={animate} onReady={() => setReady(true)} />
       </div>
 
       <div className="flex items-center gap-4">
@@ -1158,9 +1226,7 @@ export const WorksChapter = () => {
                         exit={{ opacity: 0, transform: 'translateY(-6px)', transition: TEXT_EXIT }}
                         className="relative flex flex-col items-center gap-1.5 max-w-2xl"
                       >
-                        <span className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-400 leading-none">
-                          {String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
-                        </span>
+                        <span aria-hidden="true" className="block h-3" />
                         <h3 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
                           {title}
                         </h3>

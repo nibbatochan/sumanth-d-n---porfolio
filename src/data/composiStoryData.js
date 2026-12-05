@@ -35,14 +35,14 @@ export const csData = {
   },
   what: {
     kicker: '01 · What it is',
-    title: 'An experiment in making music from cards and cells.',
-    lead: 'I asked if simple browser cards could build a whole song.',
-    nodeText: 'A node is a card of instruments, and a lit cell is a note.',
+    title: 'Can a few cards make a whole song?',
+    lead: 'I built Composi in the browser to find out.',
+    nodeText: 'A node is a card of instruments. A lit cell on it is one note.',
     layers: ['Card', 'Controls', 'Cells', 'Notes'],
   },
   works: {
     kicker: '03 · How it works',
-    title: 'What the app does, one feature at a time.',
+    title: 'What the app can do.',
     items: [
       ['MusicNotes', 'Pick a style', 'Start from EDM, Jazz or any of eight styles.'],
       ['Sparkle', 'Press Surprise', 'The app writes a new loop. The same seed gives the same loop.'],
@@ -55,7 +55,7 @@ export const csData = {
     ],
     instruments: {
       kicker: '04 · Instruments',
-      title: 'Instruments, groups and note rows.',
+      title: 'Pick an instrument, get note rows.',
       lead: 'Pick from seven instrument groups in the sidebar to fill a loop card.',
       groups: [
         { name: 'Drums', icon: 'SpeakerHigh', items: ['kick', 'snare', 'rim', 'hi-hat', 'open hat', 'ride', 'clap', 'shaker'] },
@@ -75,7 +75,7 @@ export const csData = {
   },
   research: {
     kicker: '05 · Resources Lookout',
-    title: 'Resources lookout.',
+    title: 'Where I found the tools.',
     lead: 'An agent needed an audio tech stack to understand sound. The hunt for those tools began there.',
     toolsTitle: 'Tools and apps I used',
     tools: [
@@ -107,7 +107,7 @@ export const csData = {
   },
   process: {
     kicker: '06 · Process',
-    title: 'Plan, build, test, listen, decide. Again and again.',
+    title: 'The same five steps, every time.',
     steps: [
       {
         icon: 'ClipboardText',
@@ -120,8 +120,8 @@ export const csData = {
               'SCOPE.md: sets out what Composi must do.',
               '79 tasks split across 13 stage plans.',
               'A defaults file that answered 40 open questions.',
-              'We saw flat samples and octave errors, so we planned stages S7 to S12.',
-              'We saw no saving and export dropouts, so we planned autosave and offline WAV.',
+              'I saw flat samples and octave errors, so I planned stages S7 to S12.',
+              'I saw no saving and export dropouts, so I planned autosave and offline WAV.',
             ],
           },
           {
@@ -141,7 +141,7 @@ export const csData = {
         line: 'Build the audio engines that make and play sound.',
         blocks: [
           {
-            heading: 'Audio engines we built',
+            heading: 'The audio engines I built',
             items: [
               'Sound engine: plays notes across cards and keeps nearby cards ready.',
               'Offline bake and export: prepares audio ahead of time and exports WAV files.',
@@ -151,15 +151,15 @@ export const csData = {
             ],
           },
           {
-            heading: 'How they changed the project',
+            heading: 'What the engines changed',
             items: [
               'Pre-built audio ended live sound dropouts and export crackles.',
               'Caching sounds keeps the Surprise button under 30 milliseconds.',
               '20 pre-built cards took 1.62 ms, removing audio jitter on dense songs.',
-              'We saw 6 live cards drop 65% of blocks, so we baked playing cards first.',
-              'We saw loop clicks and render clashes, so we added a fade and gate.',
-              'We saw Chrome ignore gain ramps (+7.3 dB reverb), so we set initial values.',
-              'We saw filters cut highs at 5 kHz, so we opened them to 20 kHz.',
+              'I saw 6 live cards drop 65% of blocks, so I baked playing cards first.',
+              'I saw loop clicks and render clashes, so I added a fade and gate.',
+              'I saw Chrome ignore gain ramps (+7.3 dB reverb), so I set initial values.',
+              'I saw filters cut highs at 5 kHz, so I opened them to 20 kHz.',
             ],
           },
         ],
@@ -176,8 +176,8 @@ export const csData = {
               'Loudness test checks 60 loops in 100 ms slices, within 0.5 dB.',
               'Style and speed tests check musical rules and generation time.',
               'About 25 feature tests check single controls and song actions.',
-              'We saw seeded loops fail to repeat, so we replaced the sort with a shuffle.',
-              'We saw a 2.88 dB drum volume shift, so we scheduled each hit separately.',
+              'I saw seeded loops fail to repeat, so I replaced the sort with a shuffle.',
+              'I saw a 2.88 dB drum volume shift, so I scheduled each hit separately.',
             ],
           },
           {
@@ -202,8 +202,8 @@ export const csData = {
               'Each loop got a 1 to 5 score and a style guess.',
               'Style names stayed hidden so bias could not sway the score.',
               'Pass gate: 3.5 average rating, and style named in 8 of 10.',
-              'We saw clip matching fail blind listening, so we focused on core instrument sounds.',
-              'We saw five custom synths hidden behind samples, so we un-hid those synths.',
+              'I saw clip matching fail blind listening, so I focused on core instrument sounds.',
+              'I saw five custom synths hidden behind samples, so I un-hid those synths.',
             ],
           },
         ],
@@ -214,21 +214,21 @@ export const csData = {
         line: 'Pass tests, review results, then keep or revert.',
         blocks: [
           {
-            heading: 'How regressions decide',
+            heading: 'How a failed test stops work',
             items: [
               'Tests compare new loops and loudness against a saved baseline file.',
-              'Any failed test stops the task until we fix the cause.',
-              'We rebuild a baseline only when we plan a sound change.',
+              'Any failed test stops the task until I fix the cause.',
+              'I rebuild a baseline only when I plan a sound change.',
               'Catch: a loudness check found a 2.88 dB drum volume bug.',
             ],
           },
           {
-            heading: 'What we then decide',
+            heading: 'Keep it or revert it',
             items: [
-              'If ears and tests agree, we keep it and log the result.',
-              'If sound gets worse, we revert the change and try another fix.',
-              'We saw Phonk distortion push energy to the wrong band, so we reverted it.',
-              'We saw song rebuilds fail blind listening, so we focused on better sounds.',
+              'If ears and tests agree, I keep it and log the result.',
+              'If sound gets worse, I revert the change and try another fix.',
+              'I saw Phonk distortion push energy to the wrong band, so I reverted it.',
+              'I saw song rebuilds fail blind listening, so I focused on better sounds.',
             ],
           },
         ],
@@ -249,7 +249,7 @@ export const csData = {
   },
   failed: {
     kicker: '08 · What did not work',
-    title: 'Eight things that broke, and how I fixed them.',
+    title: 'Eight things that broke, and the fixes.',
     items: [
       ['Shuffle', 'Seeded loops failed to repeat', 'Same seed played different loops. A random sort comparator caused drift; a Fisher-Yates shuffle (ordered swap) fixed it.'],
       ['Warning', 'Live reverb played 7.3 dB too loud', 'Live music had too much reverb. Chrome dropped ramps on idle gain (volume) nodes; setting initial values fixed it.'],
@@ -263,7 +263,7 @@ export const csData = {
   },
   outcome: {
     kicker: '09 · What shipped',
-    title: 'What shipped.',
+    title: 'The version that shipped.',
     lead: 'A music maker that stays in tune, remembers your song and exports it.',
     facts: [['8', 'styles'], ['61', 'test scripts'], ['14', 'stage plans'], ['48', 'drum files']],
     drumNote: 'Six drums, four volumes, two recordings each keep soft hits soft and repeats varied.',
@@ -272,7 +272,7 @@ export const csData = {
   },
   reflection: {
     kicker: '10 · Reflection',
-    title: 'What I explored, and what I learned.',
+    title: 'What I tried and what I learned.',
     intro: 'Composi shipped as an offline browser music maker, built through experiments and listening tests.',
     explored: [
       'Blind rating and A/B test pages (rate.html and ab.html) to score loops without bias.',

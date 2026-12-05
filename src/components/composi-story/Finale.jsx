@@ -1495,7 +1495,7 @@ export const OutcomeChapter = ({ onBack }) => {
   const statsSeen = useInView(statsRef, { threshold: 0.25, once: true });
 
   const btnBase =
-    'h-11 rounded-full inline-flex items-center justify-center gap-2 px-5 font-mono text-[12px] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6f135] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#151517] ' +
+    'h-11 rounded-full inline-flex items-center justify-center gap-2 px-5 font-mono text-[12px] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6f135] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0C0C0E] ' +
     (reduced
       ? ''
       : 'transition-[background-color,border-color,color,transform,filter] duration-200 ease-out');

@@ -22,7 +22,7 @@ import { usePrefersReducedMotion } from '../../utils/aboutMotion';
 import { usePinCentered } from './composiPin';
 import { InstrumentIcon } from './InstrumentIcon';
 import { SoundCtx } from './blip';
-import { lockScroll } from './csScroller';
+import { isFastScroll, lockScroll } from './csScroller';
 import { Kicker } from './sections';
 import {
   playInstrument,
@@ -681,9 +681,10 @@ export const InstrumentsChapter = ({ soundEnabled }) => {
     setArcReady(false);
     if (!headerDone || !hasArrived) return undefined;
     const items = groups[active]?.items.length || 4;
-    const t1 = setTimeout(() => setBadgeOpen(true), 90);
-    const t2 = setTimeout(() => setArcReady(true), 90 + 200);
-    lockScroll(90 + 200 + items * 22 + 160);
+    const q = isFastScroll() ? 0.4 : 1; // a hard flick plays the same sequence about 2.5 times quicker
+    const t1 = setTimeout(() => setBadgeOpen(true), 90 * q);
+    const t2 = setTimeout(() => setArcReady(true), (90 + 200) * q);
+    lockScroll((90 + 200 + items * 22 + 160) * q);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);

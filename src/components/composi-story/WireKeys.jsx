@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-// A wireframe piano keyboard in 3D. It drifts slowly from left to right behind the node card and gets fainter as it goes.
+// A wireframe piano keyboard in 3D. It drifts slowly from left to right behind the node card and fades out toward both edges.
 // `t` (0..1) is how far the hero has scrolled. It fades the keys in and out. The drift runs on time, so it never jumps.
 const OCT = [[0, 'w'], [0.68, 'b'], [1, 'w'], [1.78, 'b'], [2, 'w'], [3, 'w'], [3.66, 'b'], [4, 'w'], [4.74, 'b'], [5, 'w'], [5.82, 'b'], [6, 'w']];
 const rot = ([x, y, z], ax) => { const c = Math.cos(ax); const s = Math.sin(ax); return [x, y * c - z * s, y * s + z * c]; };
@@ -46,7 +46,7 @@ export const WireKeys = ({ t, reduced = false, className = '' }) => {
           const x = off + oct * 7 + shift - 3.5; // key left edge in key units, centred
           const sx = (x * unit) / w; // -0.5 .. 0.5 across
           if (sx < -0.65 || sx > 0.65) return;
-          const fall = Math.max(0, 0.55 - 0.45 * (sx + 0.5)); // fainter to the right
+          const fall = Math.max(0, 0.55 * (1 - 0.82 * Math.pow(Math.min(1, Math.abs(sx) * 2), 1.5))); // fainter toward both edges
           g.lineWidth = 1;
           g.strokeStyle = `rgba(198,241,53,${(fall * k).toFixed(3)})`;
           if (kind === 'w') box(x + 0.04, x + 0.96, 0, 0.26, -1.7, 1.7);

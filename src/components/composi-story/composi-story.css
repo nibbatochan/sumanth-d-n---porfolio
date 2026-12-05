@@ -6,7 +6,7 @@
 .cs-pre[data-lift] { transform: translateY(-100%); }
 .cs-cell { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid rgb(113 113 122 / 0.45); font: 700 12px/1 'JetBrains Mono', monospace; color: transparent; transition: color 120ms, background-color 120ms, border-color 120ms; }
 .cs-cell[data-on] { color: var(--cs-lime); border-color: rgb(113 113 122 / 0.7); }
-.cs-cell[data-head] { background: var(--cs-lime); border-color: var(--cs-lime); color: #151517; }
+.cs-cell[data-head] { background: var(--cs-lime); border-color: var(--cs-lime); color: #0C0C0E; }
 @media (prefers-reduced-motion: reduce) { .cs-rise { opacity: 1; transform: none; transition: none; } .cs-pre { display: none; } }
 
 /* Expanding hero: a thin strip (the preloader row) grows into the panel. */

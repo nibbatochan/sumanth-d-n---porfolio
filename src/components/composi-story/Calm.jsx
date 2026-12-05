@@ -138,7 +138,7 @@ export const Grid = ({ f, cells, step, interactive, onTap }) => {
 export const Calm = ({ soundEnabled }) => {
   const d = csData.calm;
   const ctxSound = useContext(SoundCtx);
-  const soundOn = soundEnabled ?? ctxSound;
+  const soundOn = false; // Origin is silent: the sound did not work well here
   const { pinned, now, p, trackProps, stageProps, settled } = usePinCentered(3, 55, false);
   const [settledState, setSettledState] = useState(-1);
   useEffect(() => {

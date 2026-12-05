@@ -87,6 +87,23 @@ export const Node3D = ({ build = 1, active = -1 }) => {
   const [fitScale, setFitScale] = useState(1);
   const drag = useRef(null);
   const box = useRef(null);
+  const [flyP, setFlyP] = useState(0);
+  const flyStarted = useRef(false);
+  const flyRaf = useRef(0);
+
+  useEffect(() => {
+    if (flyStarted.current || reduced || build <= 0.004) return;
+    flyStarted.current = true;
+    const t0 = performance.now();
+    const DUR = 1700;
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / DUR);
+      setFlyP(1 - Math.pow(1 - k, 4)); // ease-out quart: quick start, long soft landing
+      if (k < 1) flyRaf.current = requestAnimationFrame(step);
+    };
+    flyRaf.current = requestAnimationFrame(step);
+  }, [build, reduced]);
+  useEffect(() => () => cancelAnimationFrame(flyRaf.current), []);
 
   useEffect(() => {
     setDragPose(null);
@@ -132,9 +149,8 @@ export const Node3D = ({ build = 1, active = -1 }) => {
   };
 
   const gap = 8 + 34 * easeOut(seg(build, 0.1, 0.7));
-  // The whole model flies in from the left and eases to rest during the first part of the scroll.
-  const fly = easeOut(seg(build, 0, 0.22));
-  const flyX = reduced ? 0 : -(1 - fly) * 560;
+  // The whole model glides in from the left once, on a timer (not tied to scroll speed), and then stays at rest.
+  const flyX = reduced ? 0 : -(1 - flyP) * 560;
   const hasActive = active >= 0;
   const litRows = active === 0;
   const litNotes = active === 1;

@@ -673,10 +673,7 @@ export const ResearchChapter = () => {
                 {skill.name}
               </p>
               <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                {trimSentence(skill.why)}
-              </p>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                {trimSentence(skill.does)}
+                {skill.why} {skill.does}
               </p>
             </li>
           ))}

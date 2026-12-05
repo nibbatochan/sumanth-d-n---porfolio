@@ -236,9 +236,7 @@ export const ClosingActions = ({ onBack }) => {
           <span>Back to Work</span>
         </button>
       </div>
-      <p className="mt-6 max-w-2xl font-mono text-[10px] leading-relaxed tracking-wide text-zinc-500">
-        Sounds: tonejs-instruments and FluidR3_GM (CC BY 3.0), VSCO 2 CE and FreePats (CC0), Karoryfer Big Rusty Drums (CC0), jRhodes3d (CC BY-NC 4.0, non-commercial). Full list in the app.
-      </p>
+      <p className="mt-16 pb-6 text-center font-display text-2xl sm:text-3xl font-light tracking-tight text-zinc-500 dark:text-zinc-400">Thanks for scrolling.</p>
     </section>
   );
 };
