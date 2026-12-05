@@ -1,0 +1,199 @@
+{
+ "kick": {
+  "file": "/composi/sounds/kick.mp3",
+  "root": null
+ },
+ "snare": {
+  "file": "/composi/sounds/snare.mp3",
+  "root": null
+ },
+ "rim": {
+  "file": "/composi/sounds/rim.mp3",
+  "root": null
+ },
+ "hi-hat": {
+  "file": "/composi/sounds/hi-hat.mp3",
+  "root": null
+ },
+ "open hat": {
+  "file": "/composi/sounds/open-hat.mp3",
+  "root": null
+ },
+ "ride": {
+  "file": "/composi/sounds/ride.mp3",
+  "root": null
+ },
+ "clap": {
+  "file": "/composi/sounds/clap.mp3",
+  "root": null
+ },
+ "shaker": {
+  "file": "/composi/sounds/shaker.mp3",
+  "root": null
+ },
+ "tabla": {
+  "file": "/composi/sounds/tabla.mp3",
+  "root": null
+ },
+ "tabla fill": {
+  "file": "/composi/sounds/tabla-fill.mp3",
+  "root": null
+ },
+ "tabla bass": {
+  "file": "/composi/sounds/tabla-bass.mp3",
+  "root": null
+ },
+ "dholak": {
+  "file": "/composi/sounds/dholak.mp3",
+  "root": null
+ },
+ "bass": {
+  "file": "/composi/sounds/bass.mp3",
+  "root": "E2"
+ },
+ "upright bass": {
+  "file": "/composi/sounds/upright-bass.mp3",
+  "root": "E1"
+ },
+ "finger bass": {
+  "file": "/composi/sounds/finger-bass.mp3",
+  "root": "E1"
+ },
+ "sub": {
+  "file": "/composi/sounds/sub.mp3",
+  "root": "C2"
+ },
+ "warm bass": {
+  "file": "/composi/sounds/warm-bass.mp3",
+  "root": "C2"
+ },
+ "synth bass": {
+  "file": "/composi/sounds/synth-bass.mp3",
+  "root": "C2"
+ },
+ "reese": {
+  "synth": "reese"
+ },
+ "wobble": {
+  "synth": "wobble"
+ },
+ "piano": {
+  "file": "/composi/sounds/piano.mp3",
+  "root": "C4"
+ },
+ "Rhodes": {
+  "file": "/composi/sounds/rhodes.mp3",
+  "root": "D4"
+ },
+ "Wurlitzer": {
+  "file": "/composi/sounds/wurlitzer.mp3",
+  "root": "F4"
+ },
+ "e-grand": {
+  "file": "/composi/sounds/e-grand.mp3",
+  "root": "C4"
+ },
+ "organ": {
+  "file": "/composi/sounds/organ.mp3",
+  "root": "C5"
+ },
+ "accordion": {
+  "file": "/composi/sounds/accordion.mp3",
+  "root": "C4"
+ },
+ "harmonium": {
+  "file": "/composi/sounds/harmonium.mp3",
+  "root": "C3"
+ },
+ "nylon guitar": {
+  "file": "/composi/sounds/nylon-guitar.mp3",
+  "root": "A3"
+ },
+ "electric guitar": {
+  "file": "/composi/sounds/electric-guitar.mp3",
+  "root": "C4"
+ },
+ "sitar": {
+  "file": "/composi/sounds/sitar.mp3",
+  "root": "C3"
+ },
+ "harp": {
+  "file": "/composi/sounds/harp.mp3",
+  "root": "C3"
+ },
+ "banjo": {
+  "file": "/composi/sounds/banjo.mp3",
+  "root": "C4"
+ },
+ "kalimba": {
+  "file": "/composi/sounds/kalimba.mp3",
+  "root": "G5"
+ },
+ "vibraphone": {
+  "file": "/composi/sounds/vibraphone.mp3",
+  "root": "C6"
+ },
+ "steelpan": {
+  "file": "/composi/sounds/steelpan.mp3",
+  "root": "C4"
+ },
+ "violin": {
+  "file": "/composi/sounds/violin.mp3",
+  "root": "A4"
+ },
+ "cello": {
+  "file": "/composi/sounds/cello.mp3",
+  "root": "C3"
+ },
+ "fiddle": {
+  "file": "/composi/sounds/fiddle.mp3",
+  "root": "A4"
+ },
+ "flute": {
+  "file": "/composi/sounds/flute.mp3",
+  "root": "C5"
+ },
+ "sax": {
+  "file": "/composi/sounds/sax.mp3",
+  "root": "C3"
+ },
+ "trumpet": {
+  "file": "/composi/sounds/trumpet.mp3",
+  "root": "C4"
+ },
+ "tuba": {
+  "synth": "brass"
+ },
+ "bansuri": {
+  "file": "/composi/sounds/bansuri.mp3",
+  "root": "C5"
+ },
+ "arp": {
+  "file": "/composi/sounds/arp.mp3",
+  "root": "C3"
+ },
+ "pad": {
+  "file": "/composi/sounds/pad.mp3",
+  "root": "F2"
+ },
+ "strings": {
+  "file": "/composi/sounds/strings.mp3",
+  "root": "C4"
+ },
+ "choir": {
+  "file": "/composi/sounds/choir.mp3",
+  "root": "C4"
+ },
+ "supersaw": {
+  "synth": "supersaw"
+ },
+ "pluck": {
+  "synth": "pluck"
+ },
+ "stab": {
+  "synth": "stab"
+ },
+ "vinyl crackle": {
+  "synth": "crackle"
+ }
+}

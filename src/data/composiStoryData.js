@@ -1,0 +1,293 @@
+// Copy for the Composi project page. Built only from the Composi build logs (docs/composi-page/facts-log.md and Composi repo logs). No invented numbers.
+export const csData = {
+  liveUrl: 'https://composi.vercel.app',
+  toc: [
+    { id: 'cs-header', label: 'Overview', kicker: 'Intro' },
+    { id: 'cs-what', label: 'What it is', kicker: '01' },
+    { id: 'cs-calm', label: 'Origin', kicker: '02' },
+    { id: 'cs-works', label: 'How it works', kicker: '03' },
+    { id: 'cs-instruments', label: 'Instruments', kicker: '04' },
+    { id: 'cs-research', label: 'Resources lookout', kicker: '05' },
+    { id: 'cs-process', label: 'Process', kicker: '06' },
+    { id: 'cs-decisions', label: 'Decisions', kicker: '07' },
+    { id: 'cs-failed', label: 'What did not work', kicker: '08' },
+    { id: 'cs-outcome', label: 'What shipped', kicker: '09' },
+    { id: 'cs-reflection', label: 'Reflection', kicker: '10' },
+  ],
+  hero: {
+    kicker: 'Design Engineering · 2026',
+    sub: 'Self-initiated · Web music maker',
+    title: 'Composi',
+    sentence: 'Make music in the browser using simple node cards. Press any cell to hear notes in tune.',
+    marks: ['node', 'tune'],
+    meta: 'Design engineer · Solo · Oct to Nov 2026',
+    styles: ['EDM', 'Hip-Hop', 'Pop', 'Rock', 'Jazz', 'Funk', 'Latin', 'Synthwave'],
+  },
+  calm: {
+    kicker: '02 · Origin',
+    title: 'It began with five notes.',
+    beats: [
+      'The first version used one scale: C minor pentatonic. Twelve rows, sixteen steps. Some cells clash with the key.',
+      'Only five notes stay. Seven rows fold away. Each clashing cell moves to the nearest note in the key.',
+      'That was only the first stage. Composi then grew into many instruments, and later added major and minor, so every kind of tune works.',
+    ],
+    keyNote: 'First stage: C minor pentatonic: C, D#, F, G, A#',
+  },
+  what: {
+    kicker: '01 · What it is',
+    title: 'An experiment in making music from cards and cells.',
+    lead: 'I asked if simple browser cards could build a whole song.',
+    nodeText: 'A node is a card of instruments, and a lit cell is a note.',
+    layers: ['Card', 'Controls', 'Cells', 'Notes'],
+  },
+  works: {
+    kicker: '03 · How it works',
+    title: 'What the app does, one feature at a time.',
+    items: [
+      ['MusicNotes', 'Pick a style', 'Start from EDM, Jazz or any of eight styles.'],
+      ['Sparkle', 'Press Surprise', 'The app writes a new loop. The same seed gives the same loop.'],
+      ['PencilSimple', 'Edit the notes', 'Press a cell to add or remove a note.'],
+      ['Faders', 'Shape the sound', 'Six knobs on each node: volume, tone, weight, reverb, echo and drive.'],
+      ['Plus', 'Add instruments', 'Open the side list and add any instrument to a node.'],
+      ['Rows', 'Chain phases', 'Put loops in a row to write a whole song, with jump and loop.'],
+      ['FloppyDisk', 'Keep the song', 'Autosave, save and open.'],
+      ['DownloadSimple', 'Export a WAV', 'Render the song to an audio file.'],
+    ],
+    instruments: {
+      kicker: '04 · Instruments',
+      title: 'Instruments, groups and note rows.',
+      lead: 'Pick from seven instrument groups in the sidebar to fill a loop card.',
+      groups: [
+        { name: 'Drums', icon: 'SpeakerHigh', items: ['kick', 'snare', 'rim', 'hi-hat', 'open hat', 'ride', 'clap', 'shaker'] },
+        { name: 'Tabla', icon: 'Stack', items: ['tabla', 'tabla fill', 'tabla bass', 'dholak'] },
+        { name: 'Bass', icon: 'Waveform', items: ['bass', 'upright bass', 'finger bass', 'reese', 'sub', 'warm bass', 'synth bass', 'wobble'] },
+        { name: 'Keys', icon: 'Rows', items: ['piano', 'Rhodes', 'Wurlitzer', 'e-grand', 'organ', 'accordion', 'harmonium'] },
+        { name: 'Plucked', icon: 'MusicNotes', items: ['nylon guitar', 'electric guitar', 'sitar', 'harp', 'banjo', 'kalimba', 'vibraphone', 'steelpan'] },
+        { name: 'Strings and winds', icon: 'Microphone', items: ['violin', 'cello', 'fiddle', 'flute', 'sax', 'trumpet', 'tuba', 'bansuri'] },
+        { name: 'Synth and texture', icon: 'Sparkle', items: ['supersaw', 'pluck', 'arp', 'stab', 'pad', 'strings', 'choir', 'vinyl crackle'] },
+      ],
+      organise: [
+        ['Node', 'One card of 16 to 64 steps that holds instrument groups.'],
+        ['Group', 'One instrument that becomes one drum row or up to seven note rows.'],
+        ['Card limit', 'Each card holds up to 24 note rows in total.'],
+      ],
+    },
+  },
+  research: {
+    kicker: '05 · Resources Lookout',
+    title: 'Resources lookout.',
+    lead: 'An agent needed an audio tech stack to understand sound. The hunt for those tools began there.',
+    toolsTitle: 'Tools and apps I used',
+    tools: [
+      ['GithubLogo', 'Open skills and tools', 'Music-theory skills, a listening model (earshot) and a song splitter (Demucs), all from GitHub.'],
+      ['GoogleChromeLogo', 'Chrome and Playwright', 'A robot opens the app and tests it.'],
+      ['Waveform', 'Tone.js and sample libraries', 'The sound engine in the browser, with real instrument recordings.'],
+      ['ChartBar', 'Python, librosa and ffmpeg', 'Measure loops and compare them with real songs.'],
+      ['Robot', 'AI assistant', 'Wrote the plans, the code and the research. Skills I made keep each style consistent.'],
+    ],
+    skillsCreated: [
+      {
+        name: 'style-builder',
+        why: 'Surprise loops sounded generic or unlike the real genre, even when tests passed.',
+        does: 'Turns genre research into a style definition, recognisability tests, and a listening gate.',
+      },
+      {
+        name: 'REA-composi-reference',
+        why: 'Theoretical analysis and structural tests alone could not improve real audio quality.',
+        does: 'Researches a reference track, maps codebase gaps, and tests audio fixes against it.',
+      },
+    ],
+    mechTitle: 'How I got the sound right',
+    mech: [
+      ['Lock', 'A shared key', 'All nodes play in one key.'],
+      ['DiceFive', 'A seeded composer', 'The same seed gives the same loop, so tests can repeat.'],
+      ['ChartBar', 'Scores and a baseline', '12 styles over 200 seeds, kept as a file to compare with.'],
+      ['Ear', 'Blind listening', 'Rate loops with the style name hidden.'],
+    ],
+  },
+  process: {
+    kicker: '06 · Process',
+    title: 'Plan, build, test, listen, decide. Again and again.',
+    steps: [
+      {
+        icon: 'ClipboardText',
+        title: 'Plan',
+        line: 'Write clear plans and open questions before building.',
+        blocks: [
+          {
+            heading: 'The plan files',
+            items: [
+              'SCOPE.md: sets out what Composi must do.',
+              '79 tasks split across 13 stage plans.',
+              'A defaults file that answered 40 open questions.',
+              'We saw flat samples and octave errors, so we planned stages S7 to S12.',
+              'We saw no saving and export dropouts, so we planned autosave and offline WAV.',
+            ],
+          },
+          {
+            heading: 'Stages S0 to S3',
+            items: [
+              'S0: built test tools, repeatable loops, a rating page, and fixed bad sounds.',
+              'S1: gave each style one rule file and automatic checks, without changing sound.',
+              'S2: rebuilt the auto-composer for chords, tunes, bass space, and loop scoring.',
+              'S3: added note lengths, sliding leads, volume sliders, and loudness checks.',
+            ],
+          },
+        ],
+      },
+      {
+        icon: 'Hammer',
+        title: 'Build',
+        line: 'Build the audio engines that make and play sound.',
+        blocks: [
+          {
+            heading: 'Audio engines we built',
+            items: [
+              'Sound engine: plays notes across cards and keeps nearby cards ready.',
+              'Offline bake and export: prepares audio ahead of time and exports WAV files.',
+              'Limiter: catches sudden loud peaks ahead of time to stop audio clipping.',
+              'Mixer: balances volume, tone, and left-right space so play matches export.',
+              'Composer and judge: builds repeatable loops and scores each set 0 to 100.',
+            ],
+          },
+          {
+            heading: 'How they changed the project',
+            items: [
+              'Pre-built audio ended live sound dropouts and export crackles.',
+              'Caching sounds keeps the Surprise button under 30 milliseconds.',
+              '20 pre-built cards took 1.62 ms, removing audio jitter on dense songs.',
+              'We saw 6 live cards drop 65% of blocks, so we baked playing cards first.',
+              'We saw loop clicks and render clashes, so we added a fade and gate.',
+              'We saw Chrome ignore gain ramps (+7.3 dB reverb), so we set initial values.',
+              'We saw filters cut highs at 5 kHz, so we opened them to 20 kHz.',
+            ],
+          },
+        ],
+      },
+      {
+        icon: 'TestTube',
+        title: 'Test',
+        line: 'Run automatic checks and browser listening tests after changes.',
+        blocks: [
+          {
+            heading: 'Development tests',
+            items: [
+              'Loop match test checks 200 loops per style against a saved baseline.',
+              'Loudness test checks 60 loops in 100 ms slices, within 0.5 dB.',
+              'Style and speed tests check musical rules and generation time.',
+              'About 25 feature tests check single controls and song actions.',
+              'We saw seeded loops fail to repeat, so we replaced the sort with a shuffle.',
+              'We saw a 2.88 dB drum volume shift, so we scheduled each hit separately.',
+            ],
+          },
+          {
+            heading: 'Listening tests',
+            items: [
+              'rate.html: a rating page to score loops 1 to 5 blind.',
+              'ab.html: a blind A or B test between two audio versions.',
+              'An automated listening model scored 75 generated loops.',
+            ],
+          },
+        ],
+      },
+      {
+        icon: 'Headphones',
+        title: 'Listen',
+        line: 'Listen blind after each stage before keeping any change.',
+        blocks: [
+          {
+            heading: 'Listening sessions',
+            items: [
+              'I ran a blind listening session after each build stage.',
+              'Each loop got a 1 to 5 score and a style guess.',
+              'Style names stayed hidden so bias could not sway the score.',
+              'Pass gate: 3.5 average rating, and style named in 8 of 10.',
+              'We saw clip matching fail blind listening, so we focused on core instrument sounds.',
+              'We saw five custom synths hidden behind samples, so we un-hid those synths.',
+            ],
+          },
+        ],
+      },
+      {
+        icon: 'Scales',
+        title: 'Decide',
+        line: 'Pass tests, review results, then keep or revert.',
+        blocks: [
+          {
+            heading: 'How regressions decide',
+            items: [
+              'Tests compare new loops and loudness against a saved baseline file.',
+              'Any failed test stops the task until we fix the cause.',
+              'We rebuild a baseline only when we plan a sound change.',
+              'Catch: a loudness check found a 2.88 dB drum volume bug.',
+            ],
+          },
+          {
+            heading: 'What we then decide',
+            items: [
+              'If ears and tests agree, we keep it and log the result.',
+              'If sound gets worse, we revert the change and try another fix.',
+              'We saw Phonk distortion push energy to the wrong band, so we reverted it.',
+              'We saw song rebuilds fail blind listening, so we focused on better sounds.',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  decisions: {
+    kicker: '07 · Decisions',
+    title: 'Six choices that shaped it.',
+    items: [
+      ['Desktop', 'Run offline in the browser', 'No live AI runs during play. It works offline and costs nothing.'],
+      ['Gauge', 'Prepare audio ahead of time', 'Rendering loops before play stops live crackles and keeps exports identical.'],
+      ['MusicNotes', 'Hand-written rhythm, rule-picked notes', 'I wrote rhythm shapes by hand; rules pick notes that fit.'],
+      ['Stack', 'One shared rule file per style', 'One file drives the composer, mixer, scorer and tests together.'],
+      ['Ear', 'Tests block bugs, ears decide', 'Automated tests block broken builds; blind listening picks the better sound.'],
+      ['Flag', 'Prove EDM first as a pilot', 'I proved shared tools on EDM first, then reused them across styles.'],
+    ],
+  },
+  failed: {
+    kicker: '08 · What did not work',
+    title: 'Eight things that broke, and how I fixed them.',
+    items: [
+      ['Shuffle', 'Seeded loops failed to repeat', 'Same seed played different loops. A random sort comparator caused drift; a Fisher-Yates shuffle (ordered swap) fixed it.'],
+      ['Warning', 'Live reverb played 7.3 dB too loud', 'Live music had too much reverb. Chrome dropped ramps on idle gain (volume) nodes; setting initial values fixed it.'],
+      ['SpeakerHigh', 'Drum hits lost soft and loud contrast', 'All drum hits played at one loudness. A shared volume property overwrote earlier hits; per-hit scheduling fixed it.'],
+      ['Waveform', 'Loop joins clicked and exports clashed', 'Loops clicked and renders clashed. Abrupt starts and shared contexts caused it; a fade and offline gate fixed both.'],
+      ['Gauge', 'Six live cards crackled and stuttered', 'Dense songs crackled. Live voices overloaded audio blocks (time slices), dropping 65%; baking playing cards first stopped jitter.'],
+      ['MagnifyingGlass', 'Notes played flat and reloads lost songs', 'Notes sounded flat and reloads lost songs. Mistuned samples and missing saves caused it; retuning and autosave fixed both.'],
+      ['Copy', 'Note-for-note copies missed real tracks', 'Song copies failed blind listening. Weak instrument sounds, not notes, caused it; I dropped matching and upgraded core audio.'],
+      ['Faders', 'Stacked filters muffled bright highs', 'Mixes sounded dull. Stacked low-pass (high-cutting) filters cut highs above 5 kHz; opening them to 20 kHz restored air.'],
+    ],
+  },
+  outcome: {
+    kicker: '09 · What shipped',
+    title: 'What shipped.',
+    lead: 'A music maker that stays in tune, remembers your song and exports it.',
+    facts: [['8', 'styles'], ['61', 'test scripts'], ['14', 'stage plans'], ['48', 'drum files']],
+    drumNote: 'Six drums, four volumes, two recordings each keep soft hits soft and repeats varied.',
+    shipped: ['In-tune notes in one key', 'Autosave, save and open', 'WAV export', 'Seeded loops, scored by a baseline'],
+    lessons: ['The ear outranks the score.', 'A test that changes one thing cannot show a match.', 'Mark drafts as drafts.'],
+  },
+  reflection: {
+    kicker: '10 · Reflection',
+    title: 'What I explored, and what I learned.',
+    intro: 'Composi shipped as an offline browser music maker, built through experiments and listening tests.',
+    explored: [
+      'Blind rating and A/B test pages (rate.html and ab.html) to score loops without bias.',
+      'A standalone audio lab page (lab.html) to audition and compare new synth voices.',
+      'Python audio profiling with earshot (CLAP) to compare loop timbre against real tracks.',
+      'Demucs stem splitting to isolate drums, bass and leads from reference songs.',
+      'Headless Chrome Web Audio traces and a Python pitch checker across every sample.',
+      'Static inspection of FL Studio imports and strings to study pro audio threading.',
+    ],
+    learnings: [
+      'Shipping meant cutting weak song matching to prioritize autosave, retuned samples, and WAV export.',
+      'Automated tests catch regressions, while blind listening rejects failing ideas like Phonk distortion.',
+      'One shared definition per style keeps the composer, mixer, judge, and tests aligned.',
+      'Pre-baking cards and a live time budget ended 65 percent audio block drops.',
+      'Agents need strict regression gates: failures halt tasks, and two misses escalate models.',
+    ],
+  },
+};

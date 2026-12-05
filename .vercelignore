@@ -27,3 +27,11 @@ public/sprites_png
 public/test-*.html
 public/test-*.png
 public/test_*.png
+
+# Working notes and dev-only pages
+docs
+.claude
+.hallmark
+lab.html
+decode-test.html
+

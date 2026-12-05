@@ -151,6 +151,27 @@ export const projects = [
     ]
   },
   {
+    id: 'composi',
+    title: 'Composi — Make music from node cards',
+    company: 'Self-Initiated Design Engineering Project',
+    category: 'ui-ux',
+    categoryLabel: 'UI/UX · Design Engineering',
+    year: '2026',
+    featured: true,
+    hasDedicatedPage: true,
+    thumbnailImage: '/composi-thumbnail.png',
+    summary: 'A web music maker built from simple node cards. Press any cell to hear notes in tune. Designed and built solo, with the audio engine tested against recorded baselines.',
+    tags: ['Design Engineering', 'React', 'Web Audio', 'Music Tech'],
+    heroColor: 'from-[#0E0E10] to-[#09090A]',
+    accentColor: '#C6F135',
+    coverImage: 'composi',
+    challenge: 'Most music tools ask you to know music first, and browser audio drops out on dense songs.',
+    solution: 'Node cards with notes locked to a key, and loops baked offline so play and export sound the same.',
+    details: { challenge: '', solution: '', impact: '', palette: [], takeaways: [] },
+    designTokens: { fonts: [], colors: [], density: '' },
+    screens: []
+  },
+  {
     id: 'namegenius',
     title: 'NameGenius — Brand names you can own',
     company: 'Self-Initiated Design Engineering Project',

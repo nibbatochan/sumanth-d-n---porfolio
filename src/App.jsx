@@ -17,9 +17,11 @@ import { NoBrokerRestructuredPage } from './components/NoBrokerRestructuredPage'
 import { NoBrokerCaseNewPage } from './components/NoBrokerCaseNewPage';
 import { PosterChallengePage } from './components/PosterChallengePage';
 import { NameGeniusCasePage } from './components/NameGeniusCasePage';
+import { ComposiStoryPage } from './components/ComposiStoryPage';
 import { PlaygroundPage } from './components/playground/PlaygroundPage';
 import { projects } from './data/portfolioData';
 import { preloadWindSounds } from './utils/sound';
+import { attachScrollSpeed } from './components/namegenius/scrollSpeed';
 import { Agentation } from 'agentation';
 import Lenis from 'lenis';
 import { setHomeLenis } from './utils/homeLenis';
@@ -74,6 +76,9 @@ export function App() {
         setActivePlaygroundView(null);
         const ngProj = projects.find(p => p.id === 'namegenius');
         if (ngProj) setActiveDedicatedCase(ngProj);
+      } else if (hash === '#/project/composi') {
+        setActivePlaygroundView(null);
+        setActiveDedicatedCase({ id: 'composi' });
       } else {
         setActivePlaygroundView(null);
         setActiveDedicatedCase(null);
@@ -103,6 +108,9 @@ export function App() {
     }
   }, [isDarkMode]);
 
+  // Fast scrolling on the home page speeds the entrances up (see namegenius/scrollSpeed.js).
+  useEffect(() => attachScrollSpeed(window), []);
+
   // Lenis smooth scroll for the home page. Overlays (case studies, modals, playground) own their scroll, so pause it there.
   const homeScrollActive = !loading && !activeDedicatedCase && !activePlaygroundView && !selectedProject && !isContactOpen && !isAscending;
   useEffect(() => {
@@ -114,7 +122,7 @@ export function App() {
   }, [homeScrollActive]);
 
   return (
-    <div className="min-h-screen flex flex-col font-sans text-black dark:text-white bg-white dark:bg-[#09090B] antialiased selection:bg-orange-500 selection:text-white relative transition-colors duration-300 overflow-x-clip">
+    <div className="min-h-screen flex flex-col font-sans text-black dark:text-white bg-white dark:bg-[#151517] antialiased selection:bg-orange-500 selection:text-white relative transition-colors duration-300 overflow-x-clip">
       
       {/* 1. Kinetic Preloader (Full-Screen z-[9999]) */}
       {loading && (
@@ -200,7 +208,7 @@ export function App() {
 
       {/* 7. Dedicated Full Case Study Page View */}
       {activeDedicatedCase && activeDedicatedCase.id === 'nobroker-commute' && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#F5F5F7] dark:bg-[#0C0C0E] animate-fade-in">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#FAF7F2] dark:bg-[#151517] animate-fade-in">
           {activeDedicatedCase.variant === 'new' ? (
             <NoBrokerCaseNewPage
               soundEnabled={soundEnabled}
@@ -259,9 +267,25 @@ export function App() {
       )}
 
       {activeDedicatedCase && activeDedicatedCase.id === 'namegenius' && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#F5F5F7] dark:bg-[#0C0C0E] animate-fade-in">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#FAF7F2] dark:bg-[#151517] animate-fade-in">
           <NameGeniusCasePage
             soundEnabled={soundEnabled}
+            onOpenContact={() => setIsContactOpen(true)}
+            isDarkMode={isDarkMode}
+            setIsDarkMode={setIsDarkMode}
+            onBack={() => {
+              setActiveDedicatedCase(null);
+              window.location.hash = '';
+            }}
+          />
+        </div>
+      )}
+
+      {activeDedicatedCase && activeDedicatedCase.id === 'composi' && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#FAF7F2] dark:bg-[#151517] animate-fade-in">
+          <ComposiStoryPage
+            soundEnabled={soundEnabled}
+            onOpenContact={() => setIsContactOpen(true)}
             isDarkMode={isDarkMode}
             setIsDarkMode={setIsDarkMode}
             onBack={() => {
@@ -274,7 +298,7 @@ export function App() {
 
       {/* 8. AI Playground Pages */}
       {activePlaygroundView === 'landing' && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#F5F5F7] dark:bg-[#0C0C0E] animate-fade-in">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#FAF7F2] dark:bg-[#151517] animate-fade-in">
           <PlaygroundPage
             onBack={() => {
               setActivePlaygroundView(null);
